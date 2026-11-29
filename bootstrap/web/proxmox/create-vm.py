@@ -180,6 +180,13 @@ Changelog:
                 exclude the boot disk from pool candidates, so a single-disk NAS has
                 nothing left to put in a pool). Floor-enforced too, with a warn(), in
                 case the operator still types 1.
+    2026-11-29  Robert's ask: VGA console modes ("VGA only" and "VGA + Serial") now add
+                clipboard=vnc to the vga= config -- confirmed real via pve-docs qm(1):
+                `--vga [[type=]<enum>] [,clipboard=<vnc>] [,memory=<integer>]`, the only
+                listed clipboard value is vnc. Not added to SPICE (qxl) -- the docs say a
+                SPICE clipboard is added automatically depending on display type, so a
+                vnc clipboard would be redundant there -- or to the headless serial-only
+                mode, which has no VGA device to attach a clipboard to.
 
 
 Usage:
@@ -1797,13 +1804,13 @@ def print_summary(cfg, dry_run=False):
         print(f"    {C.CY}Type   :{C.NC} Serial only (ttyS0) — connect via: qm terminal {cfg['vmid']}")
     elif cfg["console"] == "both":
         print(f"    {C.CY}Type   :{C.NC} VGA (boot/iPXE) + Serial ttyS0 (OS) — connect via: qm terminal {cfg['vmid']}")
-        print(f"    {C.CY}Video  :{C.NC} 32MB")
+        print(f"    {C.CY}Video  :{C.NC} 32MB, VNC clipboard enabled")
     elif cfg["console"] == "spice":
         print(f"    {C.CY}Type   :{C.NC} SPICE (1 monitor, SPICE audio)")
         print(f"    {C.CY}Connect:{C.NC} Proxmox web console or virt-viewer")
     else:
         print(f"    {C.CY}Type   :{C.NC} VGA only")
-        print(f"    {C.CY}Video  :{C.NC} 32MB")
+        print(f"    {C.CY}Video  :{C.NC} 32MB, VNC clipboard enabled")
     print()
     print(f"  {C.W}Boot Order{C.NC}")
     print(f"    {C.CY}1st    :{C.NC} scsi0 (disk)")
@@ -1970,7 +1977,7 @@ def create_vm(proxmox, node, cfg, dry_run=False):
             # VGA for boot/iPXE, serial available for OS console
             proxmox.nodes(node).qemu(vmid).config.put(
                 serial0="socket",
-                vga="std,memory=32"
+                vga="std,memory=32,clipboard=vnc"
             )
             ok("Console: VGA (boot/iPXE) + Serial ttyS0 (OS) — 'qm terminal VMID' for serial")
         elif cfg["console"] == "spice":
@@ -1983,8 +1990,8 @@ def create_vm(proxmox, node, cfg, dry_run=False):
             ok("Console: SPICE (1 monitor, QXL, 64MB) -- connect via Proxmox web console or virt-viewer")
         else:
             # VGA only
-            proxmox.nodes(node).qemu(vmid).config.put(vga="std,memory=32")
-            ok("Console: VGA only (32MB video RAM)")
+            proxmox.nodes(node).qemu(vmid).config.put(vga="std,memory=32,clipboard=vnc")
+            ok("Console: VGA only (32MB video RAM, VNC clipboard)")
     except Exception as e:
         warn(f"Failed to set console: {e}")
 

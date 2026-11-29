@@ -421,11 +421,11 @@ def create_vm(proxmox, node, cfg, log_fn, dry_run=False):
         if cfg["console"] == "serial":
             proxmox.nodes(node).qemu(vmid).config.put(serial0="socket", vga="serial0")
         elif cfg["console"] == "both":
-            proxmox.nodes(node).qemu(vmid).config.put(serial0="socket", vga="std,memory=32")
+            proxmox.nodes(node).qemu(vmid).config.put(serial0="socket", vga="std,memory=32,clipboard=vnc")
         elif cfg["console"] == "spice":
             proxmox.nodes(node).qemu(vmid).config.put(vga="qxl,memory=64")
         else:
-            proxmox.nodes(node).qemu(vmid).config.put(vga="std,memory=32")
+            proxmox.nodes(node).qemu(vmid).config.put(vga="std,memory=32,clipboard=vnc")
         log_fn(f"Console configured: {cfg['console']}", "ok")
     except Exception as e:
         log_fn(f"Failed to set console: {e}", "warn")
