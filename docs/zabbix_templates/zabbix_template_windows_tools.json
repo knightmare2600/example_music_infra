@@ -12,13 +12,513 @@
         "uuid": "d951e44c05ba4b1d814574b2f83f982f",
         "template": "windows_tools_examplemusic",
         "name": "Windows Tools (Example Music)",
-        "description": "Companion template for the windows_bootstrap/windows_hygiene playbook families -- the Windows equivalent of linuxtools_examplemusic. Built 2026-10-26, same flat/native, one-item-per-thing design as every other template in this series, from a real shopping list (every windows_bootstrap/playbooks/*.yml + shared tasks/*.yml file read in full) plus items ported from a real reference Zabbix template (docs/zabbix_templates/ex1_windows.json, gitignored, never committed).\n\nDESIGN NOTES\n- registry.data[]/registry.get[]/service.info[] are real, native Zabbix Windows agent item keys, confirmed directly against the current 7.0 manual before use -- not assumed. Covers almost every registry/service check in this template natively, no shell-out needed.\n- Chocolatey package-presence uses the <packageid>.nuspec convention (every installed package ships this NuGet metadata file in its own lib\\<pkg>\\ folder, regardless of what's inside tools\\) -- Robert's own call, UNVERIFIED against a real live box yet, same working-hypothesis treatment as every other first-pass assumption in this series until proven (the Zabbix stock-template-name assumption is the precedent).\n- No native Zabbix Windows item exists for firewall rules or Windows optional features/capabilities (confirmed against the real 7.0 docs, not guessed) -- those use system.run[] PowerShell invocations, same category as this series' own Linux system.run[] checks.\n- GUI-only Chocolatey packages (choco_packages_gui) and the OpenRSAT.exe substitute are gated via a TRIGGER DEPENDENCY on InstallationType (Client/Server/Server Core), the same real registry signal 40-choco-packages.yml's own has_gui detection already trusts -- Robert's own suggestion, not a second redundant macro.\n- VMware Tools is NOT Chocolatey-installed (tasks/guest_tools.yml's own 2026-09-21 finding -- the hypervisor's own mechanism installs it) -- checked via its real binary path instead, macro-gated the same way as qemu-guest-agent.\n\nDELIBERATELY NOT CHECKED THIS ROUND (scoped out, not forgotten)\n- HKCU-based screensaver values (SCRNSAVE.EXE, ScreenSaveActive, etc) -- registry.data reads the Zabbix agent SERVICE's own HKCU (SYSTEM's hive), not the real interactive user's, so these aren't reliably checkable this way.\n- registry_deadvertise's own per-item list (group_vars/windows_desktop|laptop/, contents not read this round) -- only the one well-known named value (DisableWindowsConsumerFeatures) is checked.\n- sacsvr startup-type exact numeric encoding -- only state is checked (visibility only, no trigger, see that item's own description for why).\n- RustDesk persistent ID (RustDesk2.toml) -- real equivalent to TeamViewer's ClientID exists, but only reliably at a single path when running as a service; choco_packages_common.yml's own rustdesk.install is a plain install with no service configuration, so the file's location isn't guaranteed yet. Flagged to Robert, not built.\n- Salt Minion version extraction -- service presence/running state is checked (service.info), not its installed version (would need registry.get[]'s JSON shape, unconfirmed, or a system.run reg query -- deferred rather than guessed).\n- Locale (en-GB) -- split across multiple HKCU-rooted settings, same service-context mismatch risk as the screensaver values above.\n\nex1_windows.json cross-reference: TeamViewer ID checks (x2) -- NOT applicable, RustDesk is this estate's actual remote-access tool, see the RustDesk note above. clearpageonreboot.cmd checksum/exists -- NOT applicable, a bespoke script from a different real environment; the real registry value it was checking (ClearPageFileAtShutdown) IS checked above. Dual-path Zabbix agent config checks -- not ported, this estate has one single known install path ({$WINDOWSTOOLS.ZABBIX_CONF_PATH}).\n\n2026-12-03 ADDED: godap.exe installed (System32) item/trigger, same shape as OpenRSAT.exe above but gated on is_server (InstallationType <> \"Client\") rather than Server Core only, matching rsat.yml's actual gate for godap vs OpenRSAT. Robert's ask, found while auditing this template for workstation_tools[] (benarbejde/asset_manifest.json) coverage -- fyrtaarn and openrsat's own workstation-script copies (Linux/macOS/Windows technician laptops, not Ansible-managed) remain uncovered: no playbook installs a Zabbix agent on a technician workstation at all, so there's no host for an item to live on. Flagged to Robert, not built.",
+        "description": "Companion template for the windows_bootstrap/windows_hygiene playbook families -- the Windows equivalent of linuxtools_examplemusic. Built 2026-10-26, same flat/native, one-item-per-thing design as every other template in this series, from a real shopping list (every windows_bootstrap/playbooks/*.yml + shared tasks/*.yml file read in full) plus items ported from a real reference Zabbix template (docs/zabbix_templates/ex1_windows.json, gitignored, never committed).\n\nDESIGN NOTES\n- registry.data[]/registry.get[]/service.info[] are real, native Zabbix Windows agent item keys, confirmed directly against the current 7.0 manual before use -- not assumed. Covers almost every registry/service check in this template natively, no shell-out needed.\n- Chocolatey package-presence uses the <packageid>.nuspec convention (every installed package ships this NuGet metadata file in its own lib\\<pkg>\\ folder, regardless of what's inside tools\\) -- Robert's own call, UNVERIFIED against a real live box yet, same working-hypothesis treatment as every other first-pass assumption in this series until proven (the Zabbix stock-template-name assumption is the precedent).\n- No native Zabbix Windows item exists for firewall rules or Windows optional features/capabilities (confirmed against the real 7.0 docs, not guessed) -- those use system.run[] PowerShell invocations, same category as this series' own Linux system.run[] checks.\n- GUI-only Chocolatey packages (choco_packages_gui) and the OpenRSAT.exe substitute are gated via a TRIGGER DEPENDENCY on InstallationType (Client/Server/Server Core), the same real registry signal 40-choco-packages.yml's own has_gui detection already trusts -- Robert's own suggestion, not a second redundant macro.\n- VMware Tools is NOT Chocolatey-installed (tasks/guest_tools.yml's own 2026-09-21 finding -- the hypervisor's own mechanism installs it) -- checked via its real binary path instead, macro-gated the same way as qemu-guest-agent.\n\nDELIBERATELY NOT CHECKED THIS ROUND (scoped out, not forgotten)\n- HKCU-based screensaver values (SCRNSAVE.EXE, ScreenSaveActive, etc) -- registry.data reads the Zabbix agent SERVICE's own HKCU (SYSTEM's hive), not the real interactive user's, so these aren't reliably checkable this way.\n- registry_deadvertise's own per-item list (group_vars/windows_desktop|laptop/, contents not read this round) -- only the one well-known named value (DisableWindowsConsumerFeatures) is checked.\n- sacsvr startup-type exact numeric encoding -- only state is checked (visibility only, no trigger, see that item's own description for why).\n- RustDesk persistent ID (RustDesk2.toml) -- real equivalent to TeamViewer's ClientID exists, but only reliably at a single path when running as a service; choco_packages_common.yml's own rustdesk.install is a plain install with no service configuration, so the file's location isn't guaranteed yet. Flagged to Robert, not built.\n- Salt Minion version extraction -- service presence/running state is checked (service.info), not its installed version (would need registry.get[]'s JSON shape, unconfirmed, or a system.run reg query -- deferred rather than guessed).\n- Locale (en-GB) -- split across multiple HKCU-rooted settings, same service-context mismatch risk as the screensaver values above.\n\nex1_windows.json cross-reference: TeamViewer ID checks (x2) -- NOT applicable, RustDesk is this estate's actual remote-access tool, see the RustDesk note above. clearpageonreboot.cmd checksum/exists -- NOT applicable, a bespoke script from a different real environment; the real registry value it was checking (ClearPageFileAtShutdown) IS checked above. Dual-path Zabbix agent config checks -- not ported, this estate has one single known install path ({$WINDOWSTOOLS.ZABBIX_CONF_PATH}).\n\n2026-12-03 ADDED: godap.exe installed (System32) item/trigger, same shape as OpenRSAT.exe above but gated on is_server (InstallationType <> \"Client\") rather than Server Core only, matching rsat.yml's actual gate for godap vs OpenRSAT. Robert's ask, found while auditing this template for workstation_tools[] (benarbejde/asset_manifest.json) coverage -- fyrtaarn and openrsat's own workstation-script copies (Linux/macOS/Windows technician laptops, not Ansible-managed) remain uncovered: no playbook installs a Zabbix agent on a technician workstation at all, so there's no host for an item to live on. Flagged to Robert, not built.\n\n2026-12-03 ADDED (same session): a Directory exists: C:\\ProgramData\\ExampleMusic\\Config item plus 10 File exists items (sites.csv, devices.csv, role_codes.csv, address_policy.csv, ad_site_topology.csv, ad_hub_links.csv, ad_forest.json, ad_groups.json, ad_users.json, ad_computers.json), each file trigger DEPENDENT on the directory trigger -- same pattern as linuxtools_examplemusic's own /etc/example-music block, now matching its full 10-file set exactly. First added only 8 (ad_site_topology.csv/ad_hub_links.csv weren't deployed to Windows at all yet, found while comparing against linuxtools' 10); windows_hygiene/playbooks/05-example-music-files.yml was then extended to deploy those 2 as well (Robert's ask), closing the gap on both the Ansible and Zabbix side in the same pass. (Also: my first answer to 'where are these checks on Windows' wrongly said Windows never receives any of these files -- it does, via windows_hygiene, not windows_bootstrap, which is why the first search missed it.)",
         "groups": [
           {
             "name": "Templates/Example Music"
           }
         ],
         "items": [
+          {
+            "uuid": "1b49995d34a08b9d35e68ff0fb0db317",
+            "name": "Directory exists: C:\\ProgramData\\ExampleMusic\\Config",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config exists as a directory (type=dir). Every reference-file item below depends on this item's own trigger, same pattern as linuxtools_examplemusic's /etc/example-music directory check.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "195c433460c060e63d9252d33b1ae9fc",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its 'Ensure C:\\ProgramData\\ExampleMusic\\Config exists' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "1bbab4b737f8fc11a834ec737081c79f",
+            "name": "File exists: sites.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\sites.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\sites.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "9645f389197a4771dc5808f6e4084b9e",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\sites.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\sites.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy sites.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "d4f3e7e1818d6c5aa3ece5c161ce3f42",
+            "name": "File exists: devices.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\devices.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\devices.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "fd85c2c049e3d10b833f438279b00ee6",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\devices.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\devices.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy devices.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "650d62312a4c8d142b13c116d6134f2d",
+            "name": "File exists: role_codes.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "8bc23e1c7be03c91210f42e730547d72",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy role_codes.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "dea28390e11a732e3c945cdc284f87ef",
+            "name": "File exists: address_policy.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "6ae4979178f05c011928b09021d39e1c",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy address_policy.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "309af9af1061d88a3b8e478ebee0cb96",
+            "name": "File exists: ad_site_topology.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "1f8c5e5d58d079042f58a57a44f9e182",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_site_topology.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "2b67439e1d5d1a996be123452f8a9091",
+            "name": "File exists: ad_hub_links.csv",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_hub_links.csv]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_hub_links.csv exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "d96b1ff724204c83a816ca65613d295b",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_hub_links.csv])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_hub_links.csv",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_hub_links.csv' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "443936701f25400daa96c9ecb186686f",
+            "name": "File exists: ad_forest.json",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "eab2976066c2e964ecbd602dab16797e",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_forest.json' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "f892e60353390175badd9f7976042cdf",
+            "name": "File exists: ad_groups.json",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_groups.json]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_groups.json exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "30bc9ede4e914202a1da47c3bfe88536",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_groups.json])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_groups.json",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_groups.json' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "7d54480a05a5a15f242428cd0d933942",
+            "name": "File exists: ad_users.json",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "f5618c40ff020b73518d2e366ba89cc7",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_users.json' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "59eb2f9425042a05add86beae9634f72",
+            "name": "File exists: ad_computers.json",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json exists, 0 otherwise. Depends on the C:\\ProgramData\\ExampleMusic\\Config directory trigger -- a missing directory doesn't also fire this one.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "filesystem"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "7978e09359e1fc51c1ff9fef13939806",
+                "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json])=0",
+                "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json",
+                "priority": "WARNING",
+                "description": "Re-run windows_hygiene/playbooks/05-example-music-files.yml -- see its matching 'Deploy ad_computers.json' task.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "filesystem"
+                  }
+                ],
+                "dependencies": [
+                  {
+                    "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
+                    "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0"
+                  }
+                ]
+              }
+            ]
+          },
           {
             "uuid": "c82805eecffb4b77b1ce9f72cafab709",
             "name": "File exists: nodeinfo.json",

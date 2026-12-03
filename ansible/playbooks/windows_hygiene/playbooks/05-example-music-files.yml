@@ -5,10 +5,13 @@
 # =============================================================================
 # Windows has never had an equivalent of what linux/tools.yml already gives every
 # Linux host: a local copy of the estate's own reference data (sites.csv,
-# devices.csv, role_codes.csv, address_policy.csv, ad_forest.json, ad_groups.json,
-# ad_users.json, ad_computers.json) plus nodeinfo.json (hostname/site/role/
-# bootstrapped-by tracking). Robert's ask, 2026-09-25, after confirming no
-# Windows node has ever had a nodeinfo.json anywhere.
+# devices.csv, role_codes.csv, address_policy.csv, ad_site_topology.csv,
+# ad_hub_links.csv, ad_forest.json, ad_groups.json, ad_users.json,
+# ad_computers.json) plus nodeinfo.json (hostname/site/role/bootstrapped-by
+# tracking). Robert's ask, 2026-09-25, after confirming no Windows node has
+# ever had a nodeinfo.json anywhere. ad_site_topology.csv/ad_hub_links.csv
+# added 2026-12-03 -- the original file only ported 8 of linuxtools_
+# examplemusic's 10 reference files, missed when this file was first written.
 #
 # C:\ProgramData\ExampleMusic\ is NOT a new convention invented here -- it's
 # already established by the WinPE/first-boot provisioning chain
@@ -39,6 +42,12 @@
 # Tags: example_music_files
 # =============================================================================
 # Changelog:
+#   2026-12-03  Added ad_site_topology.csv/ad_hub_links.csv -- Robert's ask, found while
+#               auditing zabbix_template_windows_tools.json for coverage of this file's own
+#               8 deployed files: Linux's linuxtools_examplemusic template checks 10 files
+#               (these 2 plus the 8 already deployed here), so Windows was missing these two
+#               entirely, not just missing their Zabbix check. Zabbix items/triggers added in
+#               the same pass.
 #   2026-10-10  Added the {{ _c }} colour-coded [*]/[+]/[!] convention (sweep across every
 #               file in this module, Robert's ask) -- this file already included
 #               colour_fallback.yml but never actually used _c anywhere; added a real status
@@ -56,6 +65,8 @@
     devices_csv_src:    "{{ playbook_dir }}/../../../../benarbejde/devices.csv"
     role_codes_csv_src: "{{ playbook_dir }}/../../../../benarbejde/role_codes.csv"
     address_policy_src: "{{ playbook_dir }}/../../../../benarbejde/address_policy.csv"
+    ad_site_topology_src: "{{ playbook_dir }}/../../../../benarbejde/ad_site_topology.csv"
+    ad_hub_links_src:     "{{ playbook_dir }}/../../../../benarbejde/ad_hub_links.csv"
     ad_forest_src:      "{{ playbook_dir }}/../../../../benarbejde/ad_forest.json"
     ad_groups_src:      "{{ playbook_dir }}/../../../../benarbejde/ad_groups.json"
     ad_users_src:       "{{ playbook_dir }}/../../../../benarbejde/ad_users.json"
@@ -68,7 +79,7 @@
 
     - name: "── Reference files + nodeinfo.json ──"
       debug:
-        msg: "{{ _c.C }}[*]{{ _c.NC }} Deploying sites.csv/devices.csv/role_codes.csv/address_policy.csv/ad_*.json + nodeinfo.json..."
+        msg: "{{ _c.C }}[*]{{ _c.NC }} Deploying sites.csv/devices.csv/role_codes.csv/address_policy.csv/ad_site_topology.csv/ad_hub_links.csv/ad_*.json + nodeinfo.json..."
       tags: example_music_files
 
     # hostname_facts.yml is no longer included directly here -- 2026-09-26,
@@ -100,6 +111,16 @@
       ansible.windows.win_copy:
         src:  "{{ address_policy_src }}"
         dest: "{{ example_music_dir }}\\address_policy.csv"
+
+    - name: Deploy ad_site_topology.csv
+      ansible.windows.win_copy:
+        src:  "{{ ad_site_topology_src }}"
+        dest: "{{ example_music_dir }}\\ad_site_topology.csv"
+
+    - name: Deploy ad_hub_links.csv
+      ansible.windows.win_copy:
+        src:  "{{ ad_hub_links_src }}"
+        dest: "{{ example_music_dir }}\\ad_hub_links.csv"
 
     - name: Deploy ad_forest.json
       ansible.windows.win_copy:
