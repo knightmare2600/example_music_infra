@@ -13,6 +13,8 @@ It validates:
 - Role-based NIC policy
 - Proxmox pool placement
 - Backup configuration presence
+- devices.csv VM-capable rows vs real Proxmox VMs -- built/missing/planned/
+  unexpected (--check-vms, see VM_CAPABLE_ROLES)
 
 The environment uses deterministic naming and networking rules where:
 
@@ -177,6 +179,32 @@ v5.2   - 2026-07-17: domain hardcoded as "jukebox.internal" in every generated
           just syntax-checked: --generate-hosts produced 789 correct host
           entries with the real domain substituted.
 
+v5.3   - 2026-12-03: --check-vms + Solarized colours
+        • Added check_missing_vms() / --check-vms: compares devices.csv's
+          VM-capable rows (VM_CAPABLE_ROLES, a documented presumption -- no
+          devices.csv/role_codes.csv column marks "runs as a Proxmox guest")
+          against real Proxmox VM names from get_vms(), reports Built/
+          Missing/Planned/Extra. Genuinely new -- despite v1.9's "Properly
+          detects VMs not in inventory" claim, no function anywhere in this
+          file actually cross-checked devices.csv/inventory against vms;
+          validate_hostname() only checked each inventory line's own format.
+        • --site CODE[,CODE...] scopes the comparison -- devices.csv covers
+          every site in the estate but get_vms() only sees the one cluster
+          --host points at; without a site filter every other site's rows
+          read as false "missing" findings.
+        • --include-role TYPE (repeatable) adds a Type to the VM-capable set
+          for a single run -- e.g. RTR for ABD/FAL, where the router really
+          is a Debian VM (2026-10-23/2026-09-26), unlike most other sites'
+          genuinely physical RTR hardware.
+        • _load_devices() now also reads the Planned column (a real
+          devices.csv column this loader silently never read before) so
+          new-site boilerplate not yet built reports as Planned, not Missing.
+        • Replaced the old bright-ANSI 16-colour palette (class C, codes
+          91-96) with the standard Solarized -> xterm-256 approximation
+          across the whole script, not just the new check (Robert, 2026-12-03:
+          "colour code it ... using solarised colour schemes so it doesn't
+          look horrid").
+
 ======================================================================
 """
 
@@ -189,12 +217,23 @@ from proxmoxer import ProxmoxAPI
 from proxmoxer.backends.https import AuthenticationError
 
 class C:
-  """ANSI colour constants for terminal output."""
-  RED = "\033[91m"
-  GREEN = "\033[92m"
-  YELLOW = "\033[93m"
-  CYAN = "\033[96m"
-  RESET = "\033[0m"
+  """
+  Solarized-palette ANSI 256-colour constants for terminal output.
+
+  Replaces the old bright-ANSI 16-colour set (\\033[91m..\\033[96m) -- legible,
+  but clashes badly against a real Solarized terminal theme (Robert, 2026-12-03:
+  "colour code it ... so it doesn't look horrid"). Codes below are the
+  widely-used Solarized -> xterm-256 approximation (the same mapping
+  solarized.vim/tmux-colors-solarized ship), not a from-scratch guess.
+  """
+  GREEN  = "\033[38;5;64m"   # solarized green
+  RED    = "\033[38;5;160m"  # solarized red
+  YELLOW = "\033[38;5;136m"  # solarized yellow
+  ORANGE = "\033[38;5;166m"  # solarized orange -- "expected but not built"
+  VIOLET = "\033[38;5;61m"   # solarized violet -- "built but not expected"
+  CYAN   = "\033[38;5;37m"   # solarized cyan -- section headers
+  BLUE   = "\033[38;5;33m"   # solarized blue
+  RESET  = "\033[0m"
 
 
 # Site data loaded from sites.csv (single source of truth)
@@ -433,6 +472,11 @@ def _load_devices(csv_path=None):
         "notes":       row.get("Notes", "").strip(),
         "subnet_base": subnet_base,
         "full_ip":     full_ip,
+        # Planned column was a real devices.csv column this loader never read --
+        # added for check_missing_vms() below, which needs to tell "not built
+        # yet, by design" (Planned=yes new-site boilerplate) apart from
+        # "expected live, but actually missing" (the real gap it reports).
+        "planned":     row.get("Planned", "").strip().lower(),
       })
 
   return devices
@@ -563,7 +607,11 @@ def status(state, message):
   colours = {
     "Running": C.GREEN,
     "Failure": C.RED,
-    "Warning": C.YELLOW
+    "Warning": C.YELLOW,
+    "Built":   C.GREEN,
+    "Missing": C.ORANGE,
+    "Planned": C.YELLOW,
+    "Extra":   C.VIOLET,
   }
   print(f"{colours.get(state, C.RESET)}[{state}] {message}{C.RESET}")
 
@@ -794,6 +842,88 @@ def check_backup(vms):
       status("Running", f"{name} backup configured")
     else:
       status("Warning", f"{name} has no backup job")
+
+
+# devices.csv Types presumed to run as a Proxmox guest VM. No devices.csv/
+# role_codes.csv column actually marks this (confirmed -- role_codes.csv
+# documents Category/ConnectionMethod per Type, nothing like "is_vm"); this
+# set is built from role_codes.csv's own prose notes (RUD: "Proxmox VM", RDR:
+# "not a Proxmox VM", PVE/ILO/RAC/BMC/ESX/VCT are hypervisor/BMC/other-
+# hypervisor layers, not guests) plus this estate's confirmed-live builds
+# (FRD/VRK's DCS rows, CLD/FAL/ABD/BRT's FWL rows). RTR is deliberately left
+# OUT by default -- most sites' RTR rows are genuine physical hardware, even
+# though ABD and FAL are real, confirmed exceptions (Debian-VM routers,
+# 2026-10-23/2026-09-26) -- pass --include-role RTR for a site where it's
+# known to be a VM rather than silently assuming it everywhere.
+VM_CAPABLE_ROLES = {
+  "DCS", "SVR", "SRV", "ANS", "DNS", "RUD", "ZAB", "RMM", "SLT", "CLP",
+  "SBC", "PBX", "NAS", "PBS", "FWL", "UFC",
+}
+
+
+def check_missing_vms(devices, vms, site_filter=None, roles=None):
+  """
+  Compare devices.csv's VM-capable rows against real Proxmox VM names
+  (from get_vms()) and report what's built, what's expected but missing,
+  what's planned-but-not-built-yet (not an alarm), and (informationally)
+  what Proxmox has that devices.csv doesn't expect at all.
+
+  site_filter: comma-separated site code(s) to scope the comparison to.
+  Strongly recommended -- devices.csv covers every site in the estate, but
+  get_vms() only ever sees the one Proxmox cluster --host points at. Without
+  a site filter, every OTHER site's VM-capable rows get reported as
+  "missing" too, which is noise, not a finding.
+  """
+  header("Proxmox VM Coverage vs devices.csv")
+
+  roles = roles or VM_CAPABLE_ROLES
+  site_filter_set = (
+    {s.strip().upper() for s in site_filter.split(",")} if site_filter else None
+  )
+  if site_filter_set is None:
+    print(f"{C.YELLOW}[Warning] no --site given -- comparing against every "
+          f"site in devices.csv; expect noise unless --host is a whole-"
+          f"estate cluster{C.RESET}")
+
+  expected, planned = {}, {}
+  for dev in devices:
+    if not dev["hostname"] or dev["role"] not in roles:
+      continue
+    if site_filter_set and dev["site"] not in site_filter_set:
+      continue
+    if dev.get("planned") == "yes":
+      planned[dev["hostname"]] = dev
+    else:
+      expected[dev["hostname"]] = dev
+
+  missing = sorted(h for h in expected if h not in vms)
+  built   = sorted(h for h in expected if h in vms)
+  not_yet = sorted(planned.keys())
+  extra   = sorted(
+    h for h in vms
+    if h not in expected and h not in planned
+    and (not site_filter_set or (len(h) >= 9 and h[6:9] in site_filter_set))
+  )
+
+  for h in built:
+    status("Built", f"{h} (node {vms[h]['node']}, VMID {vms[h]['vmid']})")
+  for h in missing:
+    d = expected[h]
+    status("Missing", f"{h} -- expected ({d['role']}, {d['full_ip'] or 'no IP'}) "
+                       f"but no matching Proxmox VM found")
+  for h in not_yet:
+    status("Planned", f"{h} -- new-site boilerplate, not built yet (by design)")
+  for h in extra:
+    status("Extra", f"{h} -- real Proxmox VM (node {vms[h]['node']}, VMID "
+                     f"{vms[h]['vmid']}) not in devices.csv's VM-capable set")
+
+  print()
+  print(f"{C.GREEN}[+] {len(built)} built{C.RESET}  "
+        f"{C.ORANGE}[!] {len(missing)} missing{C.RESET}  "
+        f"{C.YELLOW}[~] {len(not_yet)} planned{C.RESET}  "
+        f"{C.VIOLET}[?] {len(extra)} unexpected{C.RESET}")
+
+  return missing, extra
 
 
 # =============================================================================
@@ -1257,6 +1387,14 @@ Examples:
   # Audit + cross-check against generated hosts
   %(prog)s --host pve.{EXA_DOMAIN} --user root@pam \
            --inventory hosts.txt --generate-hosts
+
+  # What's missing from this site's Proxmox vs devices.csv
+  %(prog)s --host pve-abd.{EXA_DOMAIN} --user root@pam \
+           --inventory hosts.txt --check-vms --site ABD
+
+  # Same, but ABD's router really is a Proxmox VM here -- include it
+  %(prog)s --host pve-abd.{EXA_DOMAIN} --user root@pam \
+           --inventory hosts.txt --check-vms --site ABD --include-role RTR
 """)
 
   # Proxmox connection (required for audit, not for generation)
@@ -1289,6 +1427,21 @@ Examples:
     help="Validate devices.csv against sites.csv -- check site codes, hostname "
          "patterns, duplicate IPs, DHCP pool conflicts, convention mismatches. "
          "CLD/FRD rows bypass convention checks (cloud_site-family black swan).")
+  parser.add_argument("--check-vms",
+    action="store_true",
+    help="Compare devices.csv's VM-capable rows (see VM_CAPABLE_ROLES) against "
+         "real Proxmox VMs and report built/missing/planned/unexpected. Runs "
+         "as part of audit mode (needs --host/--user/--inventory like the "
+         "rest of it).")
+  parser.add_argument("--site",
+    metavar="CODE[,CODE...]",
+    help="Restrict --check-vms to these site code(s) (comma-separated). "
+         "Strongly recommended -- see check_missing_vms()'s own docstring.")
+  parser.add_argument("--include-role",
+    metavar="TYPE", action="append", default=[],
+    help="Add a devices.csv Type to --check-vms's VM-capable set for this "
+         "run (e.g. --include-role RTR for ABD/FAL, where the router really "
+         "is a Proxmox VM). Repeatable.")
 
   args = parser.parse_args()
 
@@ -1351,6 +1504,13 @@ Examples:
   check_nic_policy(vms)
   check_pool(vms)
   check_backup(vms)
+
+  if args.check_vms:
+    if not devices:
+      print(f"{C.RED}[ERROR] --check-vms requires devices.csv{C.RESET}")
+      sys.exit(1)
+    roles = VM_CAPABLE_ROLES | {r.strip().upper() for r in args.include_role}
+    check_missing_vms(devices, vms, site_filter=args.site, roles=roles)
 
 
 if __name__ == "__main__":
