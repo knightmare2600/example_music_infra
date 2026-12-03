@@ -69,6 +69,16 @@
 # until a password fact (if needed) is already in hand.
 # =============================================================================
 # Changelog:
+#   2026-12-03  Robert's ask, live on EXAFWLABD001 (rebuilt from a bare Debian install):
+#               added a yellow NOTE, firewalls only, when the WAN-IP fallback candidate
+#               above ALSO times out -- the known asymmetric-routing chicken-and-egg (the
+#               shared VRK gateway, 192.168.139.254, has no route back to CLD's own LAN)
+#               was previously only written up in docs/ansible/beginners_guide_to_ansible.md
+#               and docs/wireguard/Troubleshooting-fwl-post-v2v.md Step 8 -- real, but easy
+#               to miss mid-run since neither doc is surfaced by the playbook itself at the
+#               exact point this symptom appears. This is a hint only, not an auto-fix (see
+#               the task's own comment for why), and points at both docs rather than
+#               duplicating their content here.
 #   2026-10-23  Robert's ask, live on EXANASFAL001: the key-only probe below always
 #               fails when the whole run is already using password auth (-k/
 #               ansible_password), since a password-auth run never relied on the key in
@@ -325,6 +335,45 @@
             - _ssh_preflight_wan is defined
             - _ssh_preflight_wan is not skipped
             - _ssh_preflight_wan.rc | default(1) == 0
+
+        # ── Asymmetric-routing hint — FIREWALLS ONLY ────────────────────────────────
+        # Robert, 2026-12-03, live on EXAFWLABD001 (rebuilt from a bare Debian install):
+        # the WAN-IP fallback above was tried with the SAME address already passed in via
+        # -e ansible_host (192.168.139.224), so it "fails" a second time for a completely
+        # different reason than the primary address not responding -- this isn't address
+        # resolution, it's 192.168.139.254 (the shared VRK gateway every firewall's default
+        # route points at) having no route back to CLD's own LAN (192.168.69.0/24), so a
+        # reply from this box to EXAANSCLD001 (or any other CLD-LAN-sourced control node)
+        # vanishes even though the SYN got there fine. Confirmed live this same session: SSH
+        # from EXAFWLCLD001 itself (genuinely ON 192.168.139.0/24) worked throughout, SSH
+        # from EXAANSCLD001 timed out, every time, until a one-off `ip route add
+        # 192.168.69.0/24 via 192.168.139.69 dev <wan_iface>` was run on the box directly.
+        # Full root cause + both the NetworkManager and no-NetworkManager fixes:
+        # docs/ansible/beginners_guide_to_ansible.md, "Spoke unreachable, AllowedIPs already
+        # correct -- check for the missing CLD-LAN route", and
+        # docs/wireguard/Troubleshooting-fwl-post-v2v.md, Step 8. Only a hint, not an
+        # auto-fix -- deliberately not run automatically, since adding a route unprompted on
+        # a box this preflight hasn't even confirmed is reachable any other way would be the
+        # wrong kind of silent action.
+        - name: "[Preflight] NOTE — WAN/provisioning IP fallback also timed out (firewalls only, asymmetric-routing hint)"
+          ansible.builtin.debug:
+            msg: >-
+              {{ _c.Y }}[!]{{ _c.NC }} {{ inventory_hostname }}: the WAN/provisioning IP
+              ({{ _preflight_wan_candidate }}) didn't respond either. If this box is
+              reachable from EXAFWLCLD001 directly but not from EXAANSCLD001 or anything else
+              on CLD's own LAN, this is a known, documented chicken-and-egg: the shared VRK
+              gateway (192.168.139.254) has no route back to 192.168.69.0/24, so a freshly
+              built/rebuilt firewall's reply never gets back to the control node until a
+              one-off route is added by hand. See docs/ansible/beginners_guide_to_ansible.md
+              ("Spoke unreachable, AllowedIPs already correct -- check for the missing
+              CLD-LAN route") or docs/wireguard/Troubleshooting-fwl-post-v2v.md (Step 8) for
+              the exact commands.
+          when:
+            - host_role | default('UNKNOWN') | upper == 'FWL'
+            - _preflight_wan_candidate is defined
+            - _ssh_preflight_wan is defined
+            - _ssh_preflight_wan is not skipped
+            - (_ssh_preflight_wan.rc | default(1)) != 0
 
         - name: "[Preflight] Key auth failed -- prompt for a fallback password"
           ansible.builtin.pause:

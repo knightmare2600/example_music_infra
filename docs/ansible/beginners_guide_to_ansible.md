@@ -1369,6 +1369,12 @@ can lay down the persistent config properly. See also
 `docs/wireguard/Troubleshooting-fwl-post-v2v.md` Step 8 for the same fix written up as a
 standalone diagnostic procedure.
 
+> **2026-12-03**: `playbooks/ssh_preflight_with_fallback.yml` (imported by both
+> `linux/tools.yml` and `firewallme/playbooks/90-firewall.yml`) now prints a yellow NOTE,
+> firewalls only, pointing back at this section and at Step 8 above, the moment its
+> WAN-IP fallback candidate also times out — the exact symptom of this bug. It's a hint
+> only, not an auto-fix; this section and Step 8 remain the actual procedure.
+
 ### Windows bootstrap — re-running to confirm a fix actually held
 
 > **Correction, 2026-09-21**: this section previously showed `windows_dc/site.yml

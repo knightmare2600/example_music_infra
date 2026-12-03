@@ -673,6 +673,11 @@ Full write-up and the `qm guest exec` path for a box with no SSH access at all:
 `docs/ansible/beginners_guide_to_ansible.md`, "Spoke unreachable, AllowedIPs already
 correct — check for the missing CLD-LAN route".
 
+**2026-12-03**: `playbooks/ssh_preflight_with_fallback.yml` now prints a yellow NOTE,
+firewalls only, pointing at this step and the section above, the moment its WAN-IP
+fallback candidate also times out — so this no longer only surfaces if you already know
+to look here.
+
 ---
 
 ### Step 9 — Verify WireGuard
