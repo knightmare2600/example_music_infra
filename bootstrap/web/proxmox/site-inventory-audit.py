@@ -205,6 +205,18 @@ v5.3   - 2026-12-03: --check-vms + Solarized colours
           "colour code it ... using solarised colour schemes so it doesn't
           look horrid").
 
+v5.4   - 2026-12-03: --inventory made optional for audit mode
+        • Real live failure: a plain `--host ... --user ... --check-vms
+          --site ABD` run hard-errored with FileNotFoundError on a
+          nonexistent hosts.txt before reaching any check at all --
+          --inventory was unconditionally required for ALL of audit mode
+          despite only validate_hostname() ever consuming it; --check-vms/
+          check_nic_policy/check_pool/check_backup all read live Proxmox
+          state directly and never needed a file. --inventory is now
+          optional; validate_hostname() is skipped (with a one-line notice)
+          when it isn't given, instead of being demanded for runs that
+          never wanted it.
+
 ======================================================================
 """
 
@@ -1388,19 +1400,23 @@ Examples:
   %(prog)s --host pve.{EXA_DOMAIN} --user root@pam \
            --inventory hosts.txt --generate-hosts
 
-  # What's missing from this site's Proxmox vs devices.csv
-  %(prog)s --host pve-abd.{EXA_DOMAIN} --user root@pam \
-           --inventory hosts.txt --check-vms --site ABD
+  # What's missing from this site's Proxmox vs devices.csv -- no
+  # --inventory needed, --check-vms reads live Proxmox state directly
+  %(prog)s --host pve-abd.{EXA_DOMAIN} --user root@pam --check-vms --site ABD
 
   # Same, but ABD's router really is a Proxmox VM here -- include it
   %(prog)s --host pve-abd.{EXA_DOMAIN} --user root@pam \
-           --inventory hosts.txt --check-vms --site ABD --include-role RTR
+           --check-vms --site ABD --include-role RTR
 """)
 
   # Proxmox connection (required for audit, not for generation)
   parser.add_argument("--host",      help="Proxmox API host")
   parser.add_argument("--user",      help="Proxmox API user (e.g. root@pam)")
-  parser.add_argument("--inventory", help="Ansible inventory file to audit")
+  parser.add_argument("--inventory",
+    help="Plain-text hostname-per-line file for validate_hostname()'s own "
+         "hostname-format check. Optional -- only that one check needs it; "
+         "--check-vms/--check-nic-policy/etc. read live Proxmox state "
+         "directly and don't need a file at all.")
 
   # Generation flags
   parser.add_argument("--generate-hosts",
@@ -1480,27 +1496,34 @@ Examples:
   if (args.generate_hosts or args.generate_inventory) and not args.host:
     return
 
-  # Audit mode requires --host, --user, --inventory
+  # Audit mode requires --host, --user. --inventory is only actually
+  # consumed by validate_hostname() below -- --check-vms-only runs (no
+  # --inventory given) skip it rather than demanding a file nothing else
+  # in this run needs (2026-12-03, live failure: a plain `--check-vms --site
+  # ABD` run with no real hosts.txt on disk hard-errored on this before ever
+  # reaching the actual check).
   if not args.host:
     parser.error("--host is required for audit mode")
   if not args.user:
     parser.error("--user is required for audit mode")
-  if not args.inventory:
-    parser.error("--inventory is required for audit mode")
 
   args.password = getpass.getpass(f"Password for {args.user}: ")
 
   proxmox = connect(args)
   vms     = get_vms(proxmox)
 
-  with open(args.inventory) as f:
-    inventory = [
-      line.strip()
-      for line in f
-      if line.strip() and not line.startswith("[")
-    ]
+  if args.inventory:
+    with open(args.inventory) as f:
+      inventory = [
+        line.strip()
+        for line in f
+        if line.strip() and not line.startswith("[")
+      ]
+    validate_hostname(inventory)
+  else:
+    print(f"{C.YELLOW}[*] --inventory not given -- skipping "
+          f"validate_hostname(){C.RESET}")
 
-  validate_hostname(inventory)
   check_nic_policy(vms)
   check_pool(vms)
   check_backup(vms)
