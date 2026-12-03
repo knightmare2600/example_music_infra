@@ -79,6 +79,22 @@
 #               exact point this symptom appears. This is a hint only, not an auto-fix (see
 #               the task's own comment for why), and points at both docs rather than
 #               duplicating their content here.
+#   2026-12-03  Same day, Robert's follow-up ask: put the actual runnable `ip route add`
+#               command in the hint itself (CLD's LAN subnet/VRK IP computed from
+#               sites.csv, same derivation as fw_cld_lan_subnet/fw_cld_vrk_ip, not
+#               hardcoded), not just a pointer to the docs, so it can be copy-pasted
+#               straight from the terminal. Added a dedicated `[Preflight] Compute CLD's
+#               own LAN subnet + VRK address` task above to derive it. The WAN interface
+#               name is resolved live via `$(ip -4 route show default | awk '{print $5}')`
+#               rather than guessed/hardcoded (fw_wan_iface is genuinely auto-detected per
+#               box, confirmed via 00_preflight_3_ask.yml -- EXAFWLLIV001/FAL/MCR/LND/ABD
+#               all happening to use ens18 in the docs' worked examples is coincidence, not
+#               a convention). First draft of this command split "via .../dev ..." onto
+#               their own indented YAML lines for readability -- caught via a local
+#               ansible-playbook dry-run before committing that YAML's folded-scalar
+#               "more-indented lines are not folded" rule preserves each as a SEPARATE
+#               line in the rendered message, which would have pasted into a shell as
+#               three broken fragments instead of one command. Collapsed to one line.
 #   2026-10-23  Robert's ask, live on EXANASFAL001: the key-only probe below always
 #               fails when the whole run is already using password auth (-k/
 #               ansible_password), since a password-auth run never relied on the key in
@@ -277,6 +293,22 @@
             - _preflight_sites_raw is not skipped
             - _preflight_sites_raw.list | selectattr('Site', 'equalto', host_site | default('')) | list | length > 0
 
+        - name: "[Preflight] Compute CLD's own LAN subnet + VRK address (asymmetric-routing hint — firewalls only)"
+          # Same derivation 00_preflight_1_derive.yml's fw_cld_lan_subnet/fw_cld_vrk_ip already
+          # use (CLD's own Subnet third octet, from sites.csv) -- not hardcoded here, since
+          # this file runs for every firewall estate-wide, not just CLD/ABD. Computed
+          # unconditionally once sites.csv is loaded (not only on a failed WAN candidate) so
+          # it's available for the hint below regardless of which branch got there.
+          ansible.builtin.set_fact:
+            _preflight_cld_octet: >-
+              {{ (_preflight_sites_raw.list
+                 | selectattr('Site', 'equalto', 'CLD')
+                 | map(attribute='Subnet') | map('regex_replace', '^\d+\.\d+\.(\d+)\..*$', '\1')
+                 | list | first | default('')) }}
+          when:
+            - _preflight_sites_raw is defined
+            - _preflight_sites_raw is not skipped
+
         - name: "[Preflight] Test SSH connectivity via the WAN/provisioning IP candidate"
           ansible.builtin.command: >
             ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=no
@@ -362,12 +394,23 @@
               ({{ _preflight_wan_candidate }}) didn't respond either. If this box is
               reachable from EXAFWLCLD001 directly but not from EXAANSCLD001 or anything else
               on CLD's own LAN, this is a known, documented chicken-and-egg: the shared VRK
-              gateway (192.168.139.254) has no route back to 192.168.69.0/24, so a freshly
-              built/rebuilt firewall's reply never gets back to the control node until a
-              one-off route is added by hand. See docs/ansible/beginners_guide_to_ansible.md
-              ("Spoke unreachable, AllowedIPs already correct -- check for the missing
-              CLD-LAN route") or docs/wireguard/Troubleshooting-fwl-post-v2v.md (Step 8) for
-              the exact commands.
+              gateway (192.168.139.254) has no route back to
+              {{ '192.168.' + _preflight_cld_octet + '.0/24' if _preflight_cld_octet | default('') != '' else "CLD's own LAN" }},
+              so a freshly built/rebuilt firewall's reply never gets back to the control node
+              until a one-off route is added by hand, run directly on {{ inventory_hostname }}
+              itself (console, or any out-of-band path that already works):
+              {{ _c.Y }}
+
+                sudo ip route add {{ '192.168.' + _preflight_cld_octet + '.0/24' if _preflight_cld_octet | default('') != '' else '<CLD LAN subnet>' }} via {{ '192.168.139.' + _preflight_cld_octet if _preflight_cld_octet | default('') != '' else '<CLD VRK IP>' }} dev $(ip -4 route show default | awk '{print $5}')
+
+              {{ _c.NC }}
+              That last part resolves the box's own current default-route interface on the
+              fly, so it works regardless of what the WAN NIC happens to be named -- no
+              editing needed before pasting it. Doesn't survive a reboot; doesn't need to,
+              it only has to let this one Ansible run in once. Full write-up:
+              docs/ansible/beginners_guide_to_ansible.md ("Spoke unreachable, AllowedIPs
+              already correct -- check for the missing CLD-LAN route") or
+              docs/wireguard/Troubleshooting-fwl-post-v2v.md (Step 8).
           when:
             - host_role | default('UNKNOWN') | upper == 'FWL'
             - _preflight_wan_candidate is defined
