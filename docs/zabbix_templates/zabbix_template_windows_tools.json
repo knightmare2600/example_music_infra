@@ -12,7 +12,7 @@
         "uuid": "d951e44c05ba4b1d814574b2f83f982f",
         "template": "windows_tools_examplemusic",
         "name": "Windows Tools (Example Music)",
-        "description": "Companion template for the windows_bootstrap/windows_hygiene playbook families -- the Windows equivalent of linuxtools_examplemusic. Built 2026-10-26, same flat/native, one-item-per-thing design as every other template in this series, from a real shopping list (every windows_bootstrap/playbooks/*.yml + shared tasks/*.yml file read in full) plus items ported from a real reference Zabbix template (docs/zabbix_templates/ex1_windows.json, gitignored, never committed).\n\nDESIGN NOTES\n- registry.data[]/registry.get[]/service.info[] are real, native Zabbix Windows agent item keys, confirmed directly against the current 7.0 manual before use -- not assumed. Covers almost every registry/service check in this template natively, no shell-out needed.\n- Chocolatey package-presence uses the <packageid>.nuspec convention (every installed package ships this NuGet metadata file in its own lib\\<pkg>\\ folder, regardless of what's inside tools\\) -- Robert's own call, UNVERIFIED against a real live box yet, same working-hypothesis treatment as every other first-pass assumption in this series until proven (the Zabbix stock-template-name assumption is the precedent).\n- No native Zabbix Windows item exists for firewall rules or Windows optional features/capabilities (confirmed against the real 7.0 docs, not guessed) -- those use system.run[] PowerShell invocations, same category as this series' own Linux system.run[] checks.\n- GUI-only Chocolatey packages (choco_packages_gui) and the OpenRSAT.exe substitute are gated via a TRIGGER DEPENDENCY on InstallationType (Client/Server/Server Core), the same real registry signal 40-choco-packages.yml's own has_gui detection already trusts -- Robert's own suggestion, not a second redundant macro.\n- VMware Tools is NOT Chocolatey-installed (tasks/guest_tools.yml's own 2026-09-21 finding -- the hypervisor's own mechanism installs it) -- checked via its real binary path instead, macro-gated the same way as qemu-guest-agent.\n\nDELIBERATELY NOT CHECKED THIS ROUND (scoped out, not forgotten)\n- HKCU-based screensaver values (SCRNSAVE.EXE, ScreenSaveActive, etc) -- registry.data reads the Zabbix agent SERVICE's own HKCU (SYSTEM's hive), not the real interactive user's, so these aren't reliably checkable this way.\n- registry_deadvertise's own per-item list (group_vars/windows_desktop|laptop/, contents not read this round) -- only the one well-known named value (DisableWindowsConsumerFeatures) is checked.\n- sacsvr startup-type exact numeric encoding -- only state is checked (visibility only, no trigger, see that item's own description for why).\n- RustDesk persistent ID (RustDesk2.toml) -- real equivalent to TeamViewer's ClientID exists, but only reliably at a single path when running as a service; choco_packages_common.yml's own rustdesk.install is a plain install with no service configuration, so the file's location isn't guaranteed yet. Flagged to Robert, not built.\n- Salt Minion version extraction -- service presence/running state is checked (service.info), not its installed version (would need registry.get[]'s JSON shape, unconfirmed, or a system.run reg query -- deferred rather than guessed).\n- Locale (en-GB) -- split across multiple HKCU-rooted settings, same service-context mismatch risk as the screensaver values above.\n\nex1_windows.json cross-reference: TeamViewer ID checks (x2) -- NOT applicable, RustDesk is this estate's actual remote-access tool, see the RustDesk note above. clearpageonreboot.cmd checksum/exists -- NOT applicable, a bespoke script from a different real environment; the real registry value it was checking (ClearPageFileAtShutdown) IS checked above. Dual-path Zabbix agent config checks -- not ported, this estate has one single known install path ({$WINDOWSTOOLS.ZABBIX_CONF_PATH}).",
+        "description": "Companion template for the windows_bootstrap/windows_hygiene playbook families -- the Windows equivalent of linuxtools_examplemusic. Built 2026-10-26, same flat/native, one-item-per-thing design as every other template in this series, from a real shopping list (every windows_bootstrap/playbooks/*.yml + shared tasks/*.yml file read in full) plus items ported from a real reference Zabbix template (docs/zabbix_templates/ex1_windows.json, gitignored, never committed).\n\nDESIGN NOTES\n- registry.data[]/registry.get[]/service.info[] are real, native Zabbix Windows agent item keys, confirmed directly against the current 7.0 manual before use -- not assumed. Covers almost every registry/service check in this template natively, no shell-out needed.\n- Chocolatey package-presence uses the <packageid>.nuspec convention (every installed package ships this NuGet metadata file in its own lib\\<pkg>\\ folder, regardless of what's inside tools\\) -- Robert's own call, UNVERIFIED against a real live box yet, same working-hypothesis treatment as every other first-pass assumption in this series until proven (the Zabbix stock-template-name assumption is the precedent).\n- No native Zabbix Windows item exists for firewall rules or Windows optional features/capabilities (confirmed against the real 7.0 docs, not guessed) -- those use system.run[] PowerShell invocations, same category as this series' own Linux system.run[] checks.\n- GUI-only Chocolatey packages (choco_packages_gui) and the OpenRSAT.exe substitute are gated via a TRIGGER DEPENDENCY on InstallationType (Client/Server/Server Core), the same real registry signal 40-choco-packages.yml's own has_gui detection already trusts -- Robert's own suggestion, not a second redundant macro.\n- VMware Tools is NOT Chocolatey-installed (tasks/guest_tools.yml's own 2026-09-21 finding -- the hypervisor's own mechanism installs it) -- checked via its real binary path instead, macro-gated the same way as qemu-guest-agent.\n\nDELIBERATELY NOT CHECKED THIS ROUND (scoped out, not forgotten)\n- HKCU-based screensaver values (SCRNSAVE.EXE, ScreenSaveActive, etc) -- registry.data reads the Zabbix agent SERVICE's own HKCU (SYSTEM's hive), not the real interactive user's, so these aren't reliably checkable this way.\n- registry_deadvertise's own per-item list (group_vars/windows_desktop|laptop/, contents not read this round) -- only the one well-known named value (DisableWindowsConsumerFeatures) is checked.\n- sacsvr startup-type exact numeric encoding -- only state is checked (visibility only, no trigger, see that item's own description for why).\n- RustDesk persistent ID (RustDesk2.toml) -- real equivalent to TeamViewer's ClientID exists, but only reliably at a single path when running as a service; choco_packages_common.yml's own rustdesk.install is a plain install with no service configuration, so the file's location isn't guaranteed yet. Flagged to Robert, not built.\n- Salt Minion version extraction -- service presence/running state is checked (service.info), not its installed version (would need registry.get[]'s JSON shape, unconfirmed, or a system.run reg query -- deferred rather than guessed).\n- Locale (en-GB) -- split across multiple HKCU-rooted settings, same service-context mismatch risk as the screensaver values above.\n\nex1_windows.json cross-reference: TeamViewer ID checks (x2) -- NOT applicable, RustDesk is this estate's actual remote-access tool, see the RustDesk note above. clearpageonreboot.cmd checksum/exists -- NOT applicable, a bespoke script from a different real environment; the real registry value it was checking (ClearPageFileAtShutdown) IS checked above. Dual-path Zabbix agent config checks -- not ported, this estate has one single known install path ({$WINDOWSTOOLS.ZABBIX_CONF_PATH}).\n\n2026-12-03 ADDED: godap.exe installed (System32) item/trigger, same shape as OpenRSAT.exe above but gated on is_server (InstallationType <> \"Client\") rather than Server Core only, matching rsat.yml's actual gate for godap vs OpenRSAT. Robert's ask, found while auditing this template for workstation_tools[] (benarbejde/asset_manifest.json) coverage -- fyrtaarn and openrsat's own workstation-script copies (Linux/macOS/Windows technician laptops, not Ansible-managed) remain uncovered: no playbook installs a Zabbix agent on a technician workstation at all, so there's no host for an item to live on. Flagged to Robert, not built.",
         "groups": [
           {
             "name": "Templates/Example Music"
@@ -2774,6 +2774,46 @@
                 "name": "Hey! {HOST.NAME} is Server Core but missing OpenRSAT.exe",
                 "priority": "WARNING",
                 "description": "Server Core gets OpenRSAT instead of native RSAT Windows Features (tasks/rsat.yml, Robert's 2026-09-26 call) -- only alerts when this host genuinely IS Server Core AND the substitute is also missing.",
+                "tags": [
+                  {
+                    "tag": "component",
+                    "value": "windows-tools"
+                  },
+                  {
+                    "tag": "scope",
+                    "value": "files"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uuid": "a7f4f4748bc7d9ebc7db99f2a4a67c3e",
+            "name": "godap.exe installed (LDAP TUI, System32)",
+            "type": "ZABBIX_ACTIVE",
+            "key": "vfs.file.exists[C:\\Windows\\System32\\godap.exe]",
+            "delay": "1h",
+            "history": "30d",
+            "trends": "90d",
+            "value_type": "UNSIGNED",
+            "description": "1 if C:\\Windows\\System32\\godap.exe exists, 0 otherwise. Added 2026-11-22 alongside the DC/server onboarding's RSAT tooling (windows_bootstrap/tasks/rsat.yml) -- unlike OpenRSAT above, gated on is_server (Server or Server Core), not is_server_core only.",
+            "tags": [
+              {
+                "tag": "component",
+                "value": "windows-tools"
+              },
+              {
+                "tag": "scope",
+                "value": "files"
+              }
+            ],
+            "triggers": [
+              {
+                "uuid": "b676eba67de630fccea2d2d6f942d1d0",
+                "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\",\"InstallationType\"])<>\"Client\" and last(/Windows Tools (Example Music)/vfs.file.exists[C:\\Windows\\System32\\godap.exe])=0",
+                "name": "Hey! {HOST.NAME} is a server but missing godap.exe",
+                "priority": "WARNING",
+                "description": "Every Windows server (Core or not) gets godap via windows_bootstrap/tasks/rsat.yml -- only alerts when this host genuinely IS Server/Server Core AND godap.exe is also missing. Re-run rsat.yml.",
                 "tags": [
                   {
                     "tag": "component",
