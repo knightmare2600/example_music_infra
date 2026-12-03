@@ -20,7 +20,7 @@
         ],
         "items": [
           {
-            "uuid": "1b49995d34a08b9d35e68ff0fb0db317",
+            "uuid": "304e10c6f806420596bcde3d45180de8",
             "name": "Directory exists: C:\\ProgramData\\ExampleMusic\\Config",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir]",
@@ -41,7 +41,7 @@
             ],
             "triggers": [
               {
-                "uuid": "195c433460c060e63d9252d33b1ae9fc",
+                "uuid": "e0fccc486ad9458a8113a7b8b1c24c94",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config,dir])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config",
                 "priority": "WARNING",
@@ -60,7 +60,7 @@
             ]
           },
           {
-            "uuid": "1bbab4b737f8fc11a834ec737081c79f",
+            "uuid": "d9592fcabb444009bd85b3b94a43585c",
             "name": "File exists: sites.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\sites.csv]",
@@ -81,7 +81,7 @@
             ],
             "triggers": [
               {
-                "uuid": "9645f389197a4771dc5808f6e4084b9e",
+                "uuid": "17f0731c951e4011a1fd52d1fe4ae5a1",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\sites.csv])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\sites.csv",
                 "priority": "WARNING",
@@ -106,7 +106,7 @@
             ]
           },
           {
-            "uuid": "d4f3e7e1818d6c5aa3ece5c161ce3f42",
+            "uuid": "db69457117824160b30ee8f1fa13ca9e",
             "name": "File exists: devices.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\devices.csv]",
@@ -127,7 +127,7 @@
             ],
             "triggers": [
               {
-                "uuid": "fd85c2c049e3d10b833f438279b00ee6",
+                "uuid": "2b981e57884d4859ae320edf194c3aa6",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\devices.csv])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\devices.csv",
                 "priority": "WARNING",
@@ -152,7 +152,7 @@
             ]
           },
           {
-            "uuid": "650d62312a4c8d142b13c116d6134f2d",
+            "uuid": "2a12084bb41b437e9418e815a8ba00e4",
             "name": "File exists: role_codes.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv]",
@@ -173,7 +173,7 @@
             ],
             "triggers": [
               {
-                "uuid": "8bc23e1c7be03c91210f42e730547d72",
+                "uuid": "57c05ac9b8324b04bcf3519200093b86",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\role_codes.csv",
                 "priority": "WARNING",
@@ -198,7 +198,7 @@
             ]
           },
           {
-            "uuid": "dea28390e11a732e3c945cdc284f87ef",
+            "uuid": "ced75800d4554e60b50c96315007b884",
             "name": "File exists: address_policy.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv]",
@@ -219,7 +219,7 @@
             ],
             "triggers": [
               {
-                "uuid": "6ae4979178f05c011928b09021d39e1c",
+                "uuid": "5b600a33f2a14243bf6dfd6acb941757",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\address_policy.csv",
                 "priority": "WARNING",
@@ -244,7 +244,7 @@
             ]
           },
           {
-            "uuid": "309af9af1061d88a3b8e478ebee0cb96",
+            "uuid": "cb0abee0a3a24c63b4f8c6f762514ac8",
             "name": "File exists: ad_site_topology.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv]",
@@ -265,7 +265,7 @@
             ],
             "triggers": [
               {
-                "uuid": "1f8c5e5d58d079042f58a57a44f9e182",
+                "uuid": "abf4c4cbaedd4371bfda4e0bd11ea9be",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_site_topology.csv",
                 "priority": "WARNING",
@@ -290,7 +290,7 @@
             ]
           },
           {
-            "uuid": "2b67439e1d5d1a996be123452f8a9091",
+            "uuid": "9699726b7f0a4658a56bced892627bc2",
             "name": "File exists: ad_hub_links.csv",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_hub_links.csv]",
@@ -357,7 +357,7 @@
             ],
             "triggers": [
               {
-                "uuid": "eab2976066c2e964ecbd602dab16797e",
+                "uuid": "790047e9bb394d2dabeb7e83b64e400a",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_forest.json",
                 "priority": "WARNING",
@@ -382,7 +382,7 @@
             ]
           },
           {
-            "uuid": "f892e60353390175badd9f7976042cdf",
+            "uuid": "73438071eda140aaafe83e0dd36c440a",
             "name": "File exists: ad_groups.json",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_groups.json]",
@@ -428,7 +428,7 @@
             ]
           },
           {
-            "uuid": "7d54480a05a5a15f242428cd0d933942",
+            "uuid": "3a9d3cefff1e4b54be278450eb2d4900",
             "name": "File exists: ad_users.json",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json]",
@@ -449,7 +449,7 @@
             ],
             "triggers": [
               {
-                "uuid": "f5618c40ff020b73518d2e366ba89cc7",
+                "uuid": "31bf5e9daec14bf4bbfb22ef14ef1ec2",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_users.json",
                 "priority": "WARNING",
@@ -474,7 +474,7 @@
             ]
           },
           {
-            "uuid": "59eb2f9425042a05add86beae9634f72",
+            "uuid": "36f7d462801c4801b5ab3d9cd5d94a37",
             "name": "File exists: ad_computers.json",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json]",
@@ -495,7 +495,7 @@
             ],
             "triggers": [
               {
-                "uuid": "7978e09359e1fc51c1ff9fef13939806",
+                "uuid": "c290411faea840a29617e5aebca299e7",
                 "expression": "last(/Windows Tools (Example Music)/vfs.file.exists[C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json])=0",
                 "name": "Hey! {HOST.NAME} is missing C:\\ProgramData\\ExampleMusic\\Config\\ad_computers.json",
                 "priority": "WARNING",
@@ -1222,7 +1222,7 @@
               {
                 "uuid": "e34a94c6f60240f2bf300dbea72b0566",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\OpenSSH\",\"DefaultShell\"])<>\"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\"",
-                "name": "Hey! {HOST.NAME} — OpenSSH DefaultShell is PowerShell is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 OpenSSH DefaultShell is PowerShell is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected \"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\", see this item's own description for the real registry path.",
                 "tags": [
@@ -1262,7 +1262,7 @@
               {
                 "uuid": "f9d191b389394db192be24d428e7deb9",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\",\"fDenyTSConnections\"])<>0",
-                "name": "Hey! {HOST.NAME} — RDP is enabled (fDenyTSConnections) is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 RDP is enabled (fDenyTSConnections) is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 0, see this item's own description for the real registry path.",
                 "tags": [
@@ -1302,7 +1302,7 @@
               {
                 "uuid": "03554379a7424b38b0c47d0bc197fbbe",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp\",\"UserAuthentication\"])<>1",
-                "name": "Hey! {HOST.NAME} — RDP requires NLA (UserAuthentication) is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 RDP requires NLA (UserAuthentication) is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 1, see this item's own description for the real registry path.",
                 "tags": [
@@ -1342,7 +1342,7 @@
               {
                 "uuid": "e1bce17994ae4a15b7bc8213893ff865",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\",\"InactivityTimeoutSecs\"])<>{$WINDOWSTOOLS.LOCK_TIMEOUT_SECS}",
-                "name": "Hey! {HOST.NAME} — Screen-lock inactivity timeout is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Screen-lock inactivity timeout is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected {$WINDOWSTOOLS.LOCK_TIMEOUT_SECS}, see this item's own description for the real registry path.",
                 "tags": [
@@ -1382,7 +1382,7 @@
               {
                 "uuid": "769580473e6e4643860eb91bd90534d9",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\",\"ShutdownWithoutLogon\"])<>1",
-                "name": "Hey! {HOST.NAME} — Shutdown allowed from login screen without logon is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Shutdown allowed from login screen without logon is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 1, see this item's own description for the real registry path.",
                 "tags": [
@@ -1422,7 +1422,7 @@
               {
                 "uuid": "732437c67760416c8007bcac06b08761",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\",\"NoAutoUpdate\"])<>0",
-                "name": "Hey! {HOST.NAME} — Windows Update: NoAutoUpdate=0 is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Windows Update: NoAutoUpdate=0 is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 0, see this item's own description for the real registry path.",
                 "tags": [
@@ -1462,7 +1462,7 @@
               {
                 "uuid": "bdf84e3f38da41eea6a71943b843bdad",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\",\"AUOptions\"])<>2",
-                "name": "Hey! {HOST.NAME} — Windows Update: AUOptions=2 (notify download+install) is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Windows Update: AUOptions=2 (notify download+install) is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 2, see this item's own description for the real registry path.",
                 "tags": [
@@ -1502,7 +1502,7 @@
               {
                 "uuid": "e2285502a4754b6b9bb41aac1bb3062d",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\",\"NoAutoRebootWithLoggedOnUsers\"])<>1",
-                "name": "Hey! {HOST.NAME} — Windows Update: NoAutoRebootWithLoggedOnUsers=1 is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Windows Update: NoAutoRebootWithLoggedOnUsers=1 is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 1, see this item's own description for the real registry path.",
                 "tags": [
@@ -1542,7 +1542,7 @@
               {
                 "uuid": "890b88273b42459fb60abb2e56ccaef9",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\",\"ClearPageFileAtShutdown\"])<>1",
-                "name": "Hey! {HOST.NAME} — ClearPageFileAtShutdown is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 ClearPageFileAtShutdown is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 1, see this item's own description for the real registry path.",
                 "tags": [
@@ -1582,7 +1582,7 @@
               {
                 "uuid": "445a865250994b739acb192c8784a617",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\",\"AppsUseLightTheme\"])<>0",
-                "name": "Hey! {HOST.NAME} — Dark mode: AppsUseLightTheme=0 is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Dark mode: AppsUseLightTheme=0 is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 0, see this item's own description for the real registry path.",
                 "tags": [
@@ -1622,7 +1622,7 @@
               {
                 "uuid": "7e43b8ae3f7a47ffb5b4f1efa1c0f652",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\",\"SystemUsesLightTheme\"])<>0",
-                "name": "Hey! {HOST.NAME} — Dark mode: SystemUsesLightTheme=0 is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Dark mode: SystemUsesLightTheme=0 is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 0, see this item's own description for the real registry path.",
                 "tags": [
@@ -1662,7 +1662,7 @@
               {
                 "uuid": "cf2f0dcd44c1433eaf8ce7637446cac4",
                 "expression": "{$WINDOWSTOOLS.DEADVERTISE_EXPECTED}=\"yes\" and last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent\",\"DisableWindowsConsumerFeatures\"])<>1",
-                "name": "Hey! {HOST.NAME} — Windows Consumer Features disabled is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Windows Consumer Features disabled is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected 1, see this item's own description for the real registry path.",
                 "tags": [
@@ -1723,7 +1723,7 @@
               {
                 "uuid": "e849c8b00d624e13a76c5a46a3db85e7",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power\",\"HibernateEnabled\"])<>{$WINDOWSTOOLS.HIBERNATION_EXPECTED}",
-                "name": "Hey! {HOST.NAME} — Hibernation enabled/disabled matches expectation is not set correctly",
+                "name": "Hey! {HOST.NAME} \u2014 Hibernation enabled/disabled matches expectation is not set correctly",
                 "priority": "WARNING",
                 "description": "Expected {$WINDOWSTOOLS.HIBERNATION_EXPECTED}, see this item's own description for the real registry path.",
                 "tags": [
@@ -1809,7 +1809,7 @@
               {
                 "uuid": "55bdf5a21b5c4eabbfe7024ec875e19b",
                 "expression": "last(/Windows Tools (Example Music)/service.info[sshd])<>0",
-                "name": "Hey! {HOST.NAME} — sshd service is not running",
+                "name": "Hey! {HOST.NAME} \u2014 sshd service is not running",
                 "priority": "WARNING",
                 "description": "Expected state 0 (running).",
                 "tags": [
@@ -1857,7 +1857,7 @@
               {
                 "uuid": "8c4fd98332214ec2ae377ad85efaa6af",
                 "expression": "last(/Windows Tools (Example Music)/service.info[TermService])<>0",
-                "name": "Hey! {HOST.NAME} — TermService service is not running",
+                "name": "Hey! {HOST.NAME} \u2014 TermService service is not running",
                 "priority": "WARNING",
                 "description": "Expected state 0 (running).",
                 "tags": [
@@ -1905,7 +1905,7 @@
               {
                 "uuid": "1d03ff8840d44b7aaec900380c3e4e7b",
                 "expression": "last(/Windows Tools (Example Music)/service.info[salt-minion])<>0",
-                "name": "Hey! {HOST.NAME} — salt-minion service is not running",
+                "name": "Hey! {HOST.NAME} \u2014 salt-minion service is not running",
                 "priority": "WARNING",
                 "description": "Expected state 0 (running).",
                 "tags": [
@@ -3288,7 +3288,7 @@
             ]
           },
           {
-            "uuid": "a7f4f4748bc7d9ebc7db99f2a4a67c3e",
+            "uuid": "d84f20dc932f4b5481969751716d54f7",
             "name": "godap.exe installed (LDAP TUI, System32)",
             "type": "ZABBIX_ACTIVE",
             "key": "vfs.file.exists[C:\\Windows\\System32\\godap.exe]",
@@ -3309,7 +3309,7 @@
             ],
             "triggers": [
               {
-                "uuid": "b676eba67de630fccea2d2d6f942d1d0",
+                "uuid": "a766249d8d8c44f0b212c909383e367a",
                 "expression": "last(/Windows Tools (Example Music)/registry.data[\"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\",\"InstallationType\"])<>\"Client\" and last(/Windows Tools (Example Music)/vfs.file.exists[C:\\Windows\\System32\\godap.exe])=0",
                 "name": "Hey! {HOST.NAME} is a server but missing godap.exe",
                 "priority": "WARNING",
@@ -3372,7 +3372,7 @@
               {
                 "uuid": "6819869bb1584e6c8f24e3bab8459f12",
                 "expression": "last(/Windows Tools (Example Music)/system.run[powershell -command \"(Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP').Enabled.ToString()\",wait])<>\"True\"",
-                "name": "Hey! {HOST.NAME} — OpenSSH firewall rule is not enabled",
+                "name": "Hey! {HOST.NAME} \u2014 OpenSSH firewall rule is not enabled",
                 "priority": "WARNING",
                 "description": "True",
                 "tags": [
@@ -3412,7 +3412,7 @@
               {
                 "uuid": "9134d0938ee6409984db384ea262473f",
                 "expression": "last(/Windows Tools (Example Music)/system.run[powershell -command \"(Get-NetFirewallRule -Group 'Remote Desktop' | Where Enabled -eq True | Measure-Object).Count\",wait])=0",
-                "name": "Hey! {HOST.NAME} — no enabled Remote Desktop firewall rules",
+                "name": "Hey! {HOST.NAME} \u2014 no enabled Remote Desktop firewall rules",
                 "priority": "WARNING",
                 "description": "At least 1 enabled rule in the Remote Desktop group",
                 "tags": [

@@ -429,7 +429,7 @@
             ],
             "triggers": [
               {
-                "uuid": "d7a3980adecfbf5670d8cdbb7ba7716c",
+                "uuid": "3695749274ad4ae3a5aedaa2854d24f9",
                 "expression": "last(/Firewall-Router (Example Music)/vfs.file.exists[/usr/share/doc/cockpit-navigator/copyright])=0",
                 "name": "Hey! {HOST.NAME} is missing cockpit-navigator package",
                 "priority": "WARNING",
