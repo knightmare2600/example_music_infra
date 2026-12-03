@@ -1194,19 +1194,16 @@ graph TD
 graph TD
     O_INET["🌐 Internet"]
     O_RTR["📡 EXARTRABD001<br/>Debian 12 · WAN edge router<br/>192.168.224.1"]
-    O_DCR["🗝️ EXADCRABD001<br/>DC · Windows Server 2008R2, bare metal, no ESX layer<br/>192.168.224.10"]
     O_RAC["🔧 EXARACABD001<br/>HP iLO on HP ML310e<br/>192.168.224.2"]
     O_MBP["💻 EXAMBPABD001-002<br/>2 x MacBook Pros<br/>192.168.224.124,137"]
     O_PHN["📞 EXAPHNABD001-002<br/>2 x Office Phones<br/>No IP Address"]
     O_INET --> O_RTR
     O_RTR --> O_RAC
-    O_RAC -.->|"manages"| O_DCR
     O_RTR --> O_MBP
     O_RTR --> O_PHN
 
     style O_INET fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style O_RTR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style O_DCR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style O_RAC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style O_MBP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style O_PHN fill:#000000,stroke:#FFFFFF,color:#FFFFFF
