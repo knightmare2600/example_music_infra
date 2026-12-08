@@ -23,6 +23,18 @@
 # regardless of bootstrap confirmation -- every FWL node must have WireGuard
 # enabled, full stop; that guarantee doesn't need CLD-specific config knowledge.
 # Changelog:
+#   2026-12-08  REAL BUG, Robert, live on EXAFWLABD001, reboot-survival: a spoke replying to
+#               a WAN-sourced connection from CLD's own control node (EXAANSCLD001) sent the
+#               reply out wg0 instead of its own WAN interface, because wg-quick auto-adds a
+#               route for CLD's LAN (always in AllowedIPs) that collides with the explicit
+#               static route needed to reach it (the shared VRK gateway has no route of its
+#               own back to CLD's LAN). CLD's wg0 then silently dropped the mis-routed reply
+#               at the crypto layer (its AllowedIPs for that spoke never included the spoke's
+#               own WAN address -- deliberate, see 2026-11-20 note below). A manual
+#               `ip route del` fixed it for that boot only; gone again on reboot since
+#               wg-quick re-adds the route every time. Fixed permanently with a
+#               destination-based `ip rule`/policy table in the spoke's PostUp/PreDown,
+#               self-healing on every up/down.
 #   2026-12-08  REAL BUG, Robert, live on EXAFWLABD001: `sudo wg-quick down wg0` failed
 #               outright -- "Error: syntax error, unexpected iifname, expecting handle" --
 #               meaning the script aborted before it ever actually removed the interface.
@@ -243,6 +255,26 @@
       PostUp   = nft add rule inet filter forward oifname "wg0" accept
       PreDown  = nft -a list chain inet filter forward | awk '/iifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
       PreDown  = nft -a list chain inet filter forward | awk '/oifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
+
+      # BUG FIX (2026-12-08, found live on EXAFWLABD001, reboot-survival): CLD's LAN subnet
+      # is always in this spoke's AllowedIPs (every peer's AllowedIPs lists every site), so
+      # wg-quick's Table=auto auto-adds a route for it pointing at wg0 -- which collides with
+      # and overrides the explicit static route (via fw_cld_vrk_ip, needed because the shared
+      # VRK gateway itself has no route back to CLD's LAN -- see
+      # docs/wireguard/Troubleshooting-fwl-post-v2v.md step 8). Confirmed live: a reply to a
+      # WAN-sourced connection from CLD's own control node went out wg0 instead of this
+      # spoke's own WAN interface, got crypto-dropped on CLD's own wg0 ingress (its AllowedIPs
+      # for this spoke's peer never included this spoke's WAN address -- deliberately, see the
+      # 2026-11-20 architecture note above: WireGuard is LAN-to-LAN only, VRK reaches WAN
+      # interfaces directly), and the connection timed out. A one-off `ip route del` fixed it
+      # for that boot only -- gone again on the next reboot since wg-quick re-adds its route
+      # every time it comes up. Fixed permanently with a destination-based policy rule so
+      # traffic to CLD's LAN always uses this spoke's own WAN route, regardless of what
+      # wg-quick puts in the main table -- self-healing on every up/down, not a manual step.
+      PostUp   = ip rule del to {{ fw_cld_lan_subnet }} table 100 2>/dev/null; ip rule add to {{ fw_cld_lan_subnet }} table 100 priority 100
+      PostUp   = ip route replace {{ fw_cld_lan_subnet }} via {{ fw_cld_vrk_ip }} dev {{ fw_wan_iface }} table 100
+      PreDown  = ip rule del to {{ fw_cld_lan_subnet }} table 100 || true
+      PreDown  = ip route del {{ fw_cld_lan_subnet }} table 100 || true
 
       [Peer]
       # {{ fw_wg_hub_site }} hub — {{ fw_wg_hub_endpoint }}
