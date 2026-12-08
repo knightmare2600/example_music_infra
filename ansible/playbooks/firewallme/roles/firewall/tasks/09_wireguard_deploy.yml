@@ -23,6 +23,23 @@
 # regardless of bootstrap confirmation -- every FWL node must have WireGuard
 # enabled, full stop; that guarantee doesn't need CLD-specific config knowledge.
 # Changelog:
+#   2026-12-08  REAL BUG, Robert, live on EXAFWLABD001: `sudo wg-quick down wg0` failed
+#               outright -- "Error: syntax error, unexpected iifname, expecting handle" --
+#               meaning the script aborted before it ever actually removed the interface.
+#               `PreDown`'s `nft delete rule inet filter forward iifname "wg0" accept`
+#               is simply not valid nft syntax: `nft delete rule` always requires a
+#               numeric handle, never a repeated copy of the match criteria -- there is
+#               no "delete the rule that matches X" form in nftables. The 2026-07-24
+#               changelog entry below claims this exact pattern was "confirmed live-
+#               working" on EXAFWLBRT001 -- that was wrong, or at best only ever verified
+#               `wg-quick up` (PostUp), never a real `down`/`restart` that exercises
+#               PreDown. Fixed by looking the handle up at teardown time (`nft -a list
+#               chain ... | awk '{print $NF; exit}' | xargs -r nft delete rule ...
+#               handle`) instead of guessing a syntax that doesn't exist, with `|| true`
+#               so a PreDown failure (e.g. the rule already gone) can never again abort
+#               the whole teardown before the interface itself is removed. Verified the
+#               awk/xargs logic locally against a realistic `nft -a list chain` sample
+#               before trusting it, including the empty-match (`xargs -r` no-op) case.
 #   2026-10-29  Robert: "the whole point of the ansible thing is to have ways
 #               to self-heal this type of thing" -- narrowed
 #               fw_hub_bootstrap_confirmed's reach down to just the
@@ -224,8 +241,8 @@
 
       PostUp   = nft add rule inet filter forward iifname "wg0" accept
       PostUp   = nft add rule inet filter forward oifname "wg0" accept
-      PreDown  = nft delete rule inet filter forward iifname "wg0" accept
-      PreDown  = nft delete rule inet filter forward oifname "wg0" accept
+      PreDown  = nft -a list chain inet filter forward | awk '/iifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
+      PreDown  = nft -a list chain inet filter forward | awk '/oifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
 
       [Peer]
       # {{ fw_wg_hub_site }} hub — {{ fw_wg_hub_endpoint }}
@@ -272,9 +289,9 @@
       PostUp   = nft add rule inet filter input iifname "wg0" accept
       PostUp   = nft add rule inet filter forward iifname "wg0" accept
       PostUp   = nft add rule inet filter forward oifname "wg0" accept
-      PreDown  = nft delete rule inet filter input iifname "wg0" accept
-      PreDown  = nft delete rule inet filter forward iifname "wg0" accept
-      PreDown  = nft delete rule inet filter forward oifname "wg0" accept
+      PreDown  = nft -a list chain inet filter input | awk '/iifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter input handle || true
+      PreDown  = nft -a list chain inet filter forward | awk '/iifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
+      PreDown  = nft -a list chain inet filter forward | awk '/oifname "wg0" accept/{print $NF; exit}' | xargs -r nft delete rule inet filter forward handle || true
   when:
     - fw_wg_role in ['hub-primary', 'hub-regional']
     - not fw_is_black_site or fw_hub_bootstrap_confirmed or wg_privkey_existing.stat.exists
