@@ -204,6 +204,18 @@
 # to skip it. `| default(inventory_hostname)` makes the delegate target resolve to something
 # harmless (itself) when unset -- the task still never actually runs its module logic on a hub,
 # since `when:` still correctly evaluates to false, this only fixes the early templating crash.
+# TEMPORARY DIAGNOSTIC (2026-12-08, Robert) -- chasing a live bug where this task's
+# delegate_to landed on the spoke itself instead of the hub, writing a self-referential
+# peer block. Remove once the real cause is found and fixed.
+- name: "[Hub register] TEMP DIAGNOSTIC — show fw_wg_hub_ip right before delegate_to uses it"
+  ansible.builtin.debug:
+    msg: >-
+      fw_wg_hub_ip={{ fw_wg_hub_ip | default('***UNDEFINED***') }}
+      inventory_hostname={{ inventory_hostname }}
+      fw_wg_role={{ fw_wg_role | default('***UNDEFINED***') }}
+      fw_is_black_site={{ fw_is_black_site | default('***UNDEFINED***') }}
+      fw_hub_reachable_failed={{ fw_hub_reachable.failed | default('***KEY-MISSING***') }}
+
 - name: "[Hub register] Add/update this spoke's [Peer] block on its hub"
   ansible.builtin.blockinfile:
     path: /etc/wireguard/wg0.conf
