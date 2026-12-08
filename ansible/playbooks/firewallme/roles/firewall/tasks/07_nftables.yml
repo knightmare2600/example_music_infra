@@ -7,6 +7,19 @@
 # WireGuard port hole (hubs/spokes), WAN SSH optional, LAN SSH always,
 # Ansible IP allow, Cockpit, Zabbix agent, dnsmasq, DHCP.
 # Changelog:
+#   2026-12-08  REAL BUG, Robert, live on EXAFWLABD001: the NAT masquerade-exclusion for
+#               192.168.139.0/24 (added 2026-10-29 for CLD's own Zabbix-allowlist problem)
+#               was unconditional, applied to every firewall, not just CLD -- so ABD's own
+#               LAN clients (192.168.224.0/24) reaching a real VRK host went out unmasqueraded,
+#               carrying a source address the target has no route back to, same asymmetric-
+#               routing bug class as ssh_preflight_with_fallback.yml's CLD-LAN hint, just with
+#               no mitigation here since there's no per-host route for an arbitrary VRK
+#               target. Scoped the exclusion to fw_is_black_site -- see the dedicated comment
+#               above the NAT table for the full reasoning. Every non-CLD firewall now
+#               masquerades LAN-to-VRK traffic exactly like any other WAN-bound traffic,
+#               which is both correct and self-fixing (the reply goes back to that firewall's
+#               own VRK address, which already has a route, instead of to the LAN client's
+#               real, unroutable address).
 #   2026-07-16  Robert: fw_wan_ssh_enabled defaults to false (a per-site operator prompt,
 #               00_preflight_3_ask.yml, no black-site exception) -- meaning SSH on the WAN
 #               interface was blocked by default for every site unless explicitly opted into.
@@ -95,23 +108,43 @@
       # --------------------------------------------------------------------------
       # NAT — masquerade LAN → WAN
       # --------------------------------------------------------------------------
-      # Excludes the 192.168.139.0/24 vRACK/provisioning network, 2026-10-29 real
-      # finding: CLD's own WAN interface is the direct, physically-routed uplink to
-      # this shared management network (VRK's real hosts sit on it, confirmed via
-      # EXAPVEVRK001's own zabbix_agentd.log -- it rejected incoming connections
-      # from 192.168.139.69, CLD's own WAN-side address, not the real Zabbix server
-      # at 192.168.69.13, because this masquerade rule was blindly rewriting LAN
-      # traffic bound for that network the same as real internet-bound traffic).
-      # Masquerading this traffic breaks any IP-based allowlist a host on that
-      # network checks against (Zabbix's Server=, and potentially others) -- it's
-      # an internally-routable network, not the real WAN, so it never needed NAT in
-      # the first place. Harmless on every other site's firewall: this exclusion
-      # only ever matches when something is actually routed toward that specific
-      # subnet via the WAN interface, which doesn't happen anywhere else.
+      # The 192.168.139.0/24 vRACK/provisioning network is excluded from masquerade
+      # ON CLD ONLY (fw_is_black_site) -- 2026-10-29 real finding: CLD's own WAN
+      # interface is the direct, physically-routed uplink to this shared management
+      # network (VRK's real hosts sit on it, confirmed via EXAPVEVRK001's own
+      # zabbix_agentd.log -- it rejected incoming connections from 192.168.139.69,
+      # CLD's own WAN-side address, not the real Zabbix server at 192.168.69.13,
+      # because this masquerade rule was blindly rewriting LAN traffic bound for
+      # that network the same as real internet-bound traffic). Masquerading that
+      # traffic breaks an IP-based allowlist a VRK host checks against (Zabbix's
+      # Server=, potentially others) -- for CLD specifically, VRK is an internally-
+      # routable network, not the real WAN, so it never needed NAT in the first place.
+      #
+      # BUG FIX, 2026-12-08, Robert, live on EXAFWLABD001: this exclusion was applied
+      # UNCONDITIONALLY to every firewall, not just CLD -- the comment above used to
+      # claim this was "harmless on every other site's firewall: this exclusion only
+      # ever matches when something is actually routed toward that specific subnet
+      # via the WAN interface, which doesn't happen anywhere else." That assumption
+      # was simply wrong, and ABD proved it: a LAN client on 192.168.224.0/24
+      # reaching a real host on 192.168.139.0/24 (port 80, provisioning network) went
+      # out ABD's WAN unmasqueraded, carrying its real 192.168.224.x source -- which
+      # the target has no route back to, same asymmetric-routing class of bug as
+      # ssh_preflight_with_fallback.yml's CLD-LAN hint, just unmitigated here because
+      # nothing derives or offers a static route for every arbitrary VRK host a
+      # spoke's own LAN clients might reach. Unlike CLD, no non-black-site firewall
+      # has a real Zabbix-allowlist (or similar) reason to preserve its LAN clients'
+      # real source address against VRK -- masquerading normally (hidden behind that
+      # firewall's own WAN/VRK address, which trivially has a route back since it's
+      # directly on 192.168.139.0/24) is both correct and self-fixing, exactly like
+      # any other WAN-bound traffic. Scoped the exclusion to fw_is_black_site.
       table ip nat {
         chain postrouting {
           type nat hook postrouting priority srcnat; policy accept;
+      {% if fw_is_black_site %}
           oifname "{{ fw_wan_iface }}" ip daddr != 192.168.139.0/24 masquerade
+      {% else %}
+          oifname "{{ fw_wan_iface }}" masquerade
+      {% endif %}
         }
       }
 
