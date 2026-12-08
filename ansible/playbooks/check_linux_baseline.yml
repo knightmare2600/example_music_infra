@@ -76,6 +76,22 @@
 # legitimate first-ever run against a brand new host.
 # =============================================================================
 # Changelog:
+#   2026-12-08  REAL BUG, Robert, live on EXAFWLABD001: a narrow `--tags wireguard`
+#               re-run (90-firewall.yml's own header advertises this exact pattern)
+#               crashed outright -- "'host_role' is undefined" -- because every task in
+#               this file that actually SETS host_role had no tags at all, while the one
+#               task that CONSUMES it ("Refresh nodeinfo.json") was tagged `always` and
+#               ran anyway. Under a full run this never showed up (nothing gets tag-
+#               skipped); it only surfaced now because this was the first time a narrow-
+#               tagged re-run against this file landed on a host whose SSH key already
+#               worked cleanly (so ssh_preflight_with_fallback.yml's own host_role
+#               fallback-setting task, gated on the key test having FAILED, never fired
+#               either, leaving nothing else to fall back on). Exact same bug class
+#               already found and fixed elsewhere once before, 2026-10-29 (see
+#               feedback_narrow_tags_skip_fact_dependencies.md) -- that sweep evidently
+#               never reached this file. Fixed by tagging every task in this file
+#               `always`, matching the nodeinfo task's own tag, so they all run together
+#               regardless of what --tags filter a caller passes.
 #   2026-10-23  Passed target_hostname explicitly to the hostname_facts.yml include --
 #               real live bug, EXANASFAL001, same day as the NAS exclusion below: that
 #               exclusion never actually fired, because host_role resolved to UNKNOWN
@@ -98,6 +114,7 @@
   tasks:
     - name: Include colour fallback
       include_tasks: ../tasks/colour_fallback.yml
+      tags: always
 
     - name: Best-effort hostname facts (PVE/NAS pattern-exclusion only — never fatal here)
       # 2026-10-23, Robert's ask, live on EXANASFAL001: without target_hostname set
@@ -120,6 +137,7 @@
       # host that's actually been renamed (the normal case everywhere else).
       vars:
         target_hostname: "{{ inventory_hostname }}"
+      tags: always
       block:
         - include_tasks: ../tasks/hostname_facts.yml
       rescue:
@@ -130,6 +148,7 @@
       ansible.builtin.stat:
         path: /etc/example-music/sites.csv
       register: _linux_baseline_marker
+      tags: always
       when: host_role | upper not in ['PVE', 'NAS']
 
     - name: Refresh nodeinfo.json after a successful baseline check
@@ -167,6 +186,7 @@
             ansible-playbook -i configs/inventory playbooks/linux/tools.yml --limit {{ inventory_hostname }}
 
           Aborting the whole run — not just skipping this host.
+      tags: always
       when:
         - host_role | upper not in ['PVE', 'NAS']
         - not (_linux_baseline_marker.stat.exists | default(false))
