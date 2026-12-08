@@ -204,18 +204,19 @@
 # to skip it. `| default(inventory_hostname)` makes the delegate target resolve to something
 # harmless (itself) when unset -- the task still never actually runs its module logic on a hub,
 # since `when:` still correctly evaluates to false, this only fixes the early templating crash.
-# TEMPORARY DIAGNOSTIC (2026-12-08, Robert) -- chasing a live bug where this task's
-# delegate_to landed on the spoke itself instead of the hub, writing a self-referential
-# peer block. Remove once the real cause is found and fixed.
-- name: "[Hub register] TEMP DIAGNOSTIC — show fw_wg_hub_ip right before delegate_to uses it"
-  ansible.builtin.debug:
-    msg: >-
-      fw_wg_hub_ip={{ fw_wg_hub_ip | default('***UNDEFINED***') }}
-      inventory_hostname={{ inventory_hostname }}
-      fw_wg_role={{ fw_wg_role | default('***UNDEFINED***') }}
-      fw_is_black_site={{ fw_is_black_site | default('***UNDEFINED***') }}
-      fw_hub_reachable_failed={{ fw_hub_reachable.failed | default('***KEY-MISSING***') }}
-
+# BUG FIX (2026-12-08, found live on EXAFWLABD001): the task below's delegate_to correctly
+# resolves fw_wg_hub_ip to the real hub address (confirmed via a live debug print immediately
+# before it ran), but a global `-e ansible_host=<override>` passed on the command line for a
+# fresh box with no other reachable address still silently overrode the CONNECTION for this
+# delegated task too -- extra-vars have the highest precedence in Ansible with no exception,
+# and apply to ANY host context being resolved, not just the primary target. The delegate
+# target here is a bare IP with no inventory entry of its own, so it had nothing host-specific
+# to beat the extra-var, and the task's module ran against the spoke itself instead of the hub
+# -- confirmed via a -vvv trace showing the actual ESTABLISH SSH CONNECTION line going to the
+# spoke's own address. Not something this file can fix directly: the real fix is to stop using
+# a global ansible_host extra-var for bootstrap connections and use a host-scoped override
+# (host_vars/<hostname>.yml) instead, which participates in normal precedence and can't leak
+# into a delegated connection the way `-e` does.
 - name: "[Hub register] Add/update this spoke's [Peer] block on its hub"
   ansible.builtin.blockinfile:
     path: /etc/wireguard/wg0.conf

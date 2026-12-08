@@ -1,0 +1,14 @@
+---
+# TEMPORARY (Robert, 2026-12-08) -- bootstrap-only override. abd.ini's own
+# ansible_host (192.168.224.253, ABD's LAN IP) is correct for normal day-to-day
+# use but isn't reachable from EXAANSCLD001 yet during tonight's rebuild. This
+# pins the connection to ABD's WAN/VRK address instead, host-scoped so it can't
+# leak into other hosts -- unlike `-e ansible_host=192.168.139.224`, which is a
+# global extra-var and silently hijacked the hub-registration delegate_to in
+# 10_register_spoke_on_hub.yml (confirmed live: a -vvv ESTABLISH SSH CONNECTION
+# trace showed the delegated task connecting to ABD itself instead of CLD,
+# despite fw_wg_hub_ip correctly resolving to 192.168.139.69).
+#
+# Remove this file once ABD's LAN IP (192.168.224.253) is reachable from the
+# control node again through its normal path.
+ansible_host: 192.168.139.224
