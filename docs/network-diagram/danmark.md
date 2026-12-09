@@ -600,7 +600,8 @@ graph TD
     T_SBC["🛡️ EXASBCFAX001<br/>SBC 1<br/>192.168.246.48 — planned"]
     T_FWL["🧱 EXAFWLFAX001<br/>LAN Face<br/>192.168.246.253"]
     T_FWL2["🧱 EXAFWLFAX002<br/>WAN Edge<br/>192.168.246.254"]
-    T_PVE --> T_DCS --> T_SBC --> T_SBC --> T_FWL --> T_FWL2
+    T_FWL["🧱 EXAFWLFAX001<br/>FWL 1<br/>192.168.246.253 — planned"]
+    T_PVE --> T_DCS --> T_SBC --> T_SBC --> T_FWL --> T_FWL2 --> T_FWL
     T_PBS["🧳 EXAPBSFAX001<br/>PBS<br/>192.168.246.14"]
     T_ILO["🔧 EXAILOFAX001<br/>ILO 1<br/>192.168.246.3 — planned"]
     T_RAC["🔧 EXARACFAX002<br/>RAC 2<br/>192.168.246.4 — planned"]
@@ -625,6 +626,7 @@ graph TD
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
+    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_ILO fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RAC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
