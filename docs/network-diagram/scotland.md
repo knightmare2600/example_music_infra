@@ -240,8 +240,6 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIFAL002<br/>Core Switch 2<br/>192.168.76.251"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEFAL001<br/>PVE 1<br/>192.168.76.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEFAL002<br/>PVE 2<br/>192.168.76.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASFAL001<br/>Site NAS/SAN<br/>192.168.76.19"]
@@ -258,8 +256,7 @@ graph TD
     T_SVR["🗄️ EXASVRFAL001<br/>Reserved<br/>192.168.76.20"]
     T_SBC["🛡️ EXASBCFAL001<br/>VoIP SBC<br/>192.168.76.48"]
     T_FWL["🧱 EXAFWLFAL001<br/>LAN Face<br/>192.168.76.253"]
-    T_FWL["🧱 EXAFWLFAL001<br/>FWL 1<br/>192.168.76.253 — planned"]
-    T_PVE --> T_DCS --> T_SVR --> T_SBC --> T_FWL --> T_FWL
+    T_PVE --> T_DCS --> T_SVR --> T_SBC --> T_FWL
     T_TAR["💽 EXATARFAL001<br/>Legacy Tape Archive<br/>192.168.76.33"]
     T_LCD["🖼️ EXALCDFAL001<br/>Reception Display<br/>192.168.76.50"]
     T_VCU["🎧 EXAVCUFAL001<br/>Video Conferencing<br/>192.168.76.51"]
@@ -291,7 +288,6 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -305,7 +301,6 @@ graph TD
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SVR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_TAR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_LCD fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -456,22 +451,17 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIEDI002<br/>48-port Switch<br/>192.168.131.251"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEEDI001<br/>PVE 1<br/>192.168.131.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEEDI002<br/>PVE 2<br/>192.168.131.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASEDI001<br/>NAS<br/>192.168.131.19"]
-    T_NAS["🗃️ EXANASEDI001<br/>NAS 1<br/>192.168.131.19 — planned"]
     T_RDR["🔐 EXARDREDI001<br/>RDR<br/>192.168.131.21"]
-    T_RDR["🔐 EXARDREDI001<br/>RDR 1<br/>192.168.131.21 — planned"]
     T_WAP["📶 EXAWAPEDI001<br/>Wireless Access Point<br/>192.168.131.82"]
     T_WAP2["📶 EXAWAPEDI002<br/>Wireless Access Point<br/>192.168.131.83"]
-    T_SWI2 --> T_NAS --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP2
+    T_SWI2 --> T_NAS --> T_RDR --> T_WAP --> T_WAP2
     T_DCS["🗝️ EXADCSEDI001<br/>DCS 1<br/>192.168.131.10"]
     T_SBC["🛡️ EXASBCEDI001<br/>VoIP SBC<br/>192.168.131.48"]
     T_FWL["🧱 EXAFWLEDI001<br/>LAN Face<br/>192.168.131.253"]
-    T_FWL["🧱 EXAFWLEDI001<br/>FWL 1<br/>192.168.131.253 — planned"]
-    T_PVE --> T_DCS --> T_SBC --> T_FWL --> T_FWL
+    T_PVE --> T_DCS --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSEDI001<br/>PBS<br/>192.168.131.14"]
     T_WKS["🖥️ EXAWKSEDI001<br/>Shared Desktop<br/>192.168.131.150"]
     T_LAP["💻 EXALAPEDI098<br/>Pool Laptop<br/>192.168.131.108"]
@@ -486,17 +476,13 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WKS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -615,23 +601,16 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIGLA001<br/>96-port Switch<br/>192.168.141.250"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEGLA001<br/>PVE 1<br/>192.168.141.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEGLA002<br/>PVE 2<br/>192.168.141.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASGLA001<br/>NAS<br/>192.168.141.19"]
-    T_NAS["🗃️ EXANASGLA001<br/>NAS 1<br/>192.168.141.19 — planned"]
     T_RDR["🔐 EXARDRGLA001<br/>RDR<br/>192.168.141.21"]
-    T_RDR["🔐 EXARDRGLA001<br/>RDR 1<br/>192.168.141.21 — planned"]
     T_WAP["📶 EXAWAPGLA001<br/>WAP 1<br/>192.168.141.82"]
-    T_WAP["📶 EXAWAPGLA001<br/>WAP 1<br/>192.168.141.82 — planned"]
-    T_SWI3 --> T_NAS --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP
+    T_SWI3 --> T_NAS --> T_RDR --> T_WAP
     T_DCS["🗝️ EXADCSGLA001<br/>DCS 1<br/>192.168.141.10"]
     T_SBC["🛡️ EXASBCGLA001<br/>SBC<br/>192.168.141.48"]
-    T_SBC["🛡️ EXASBCGLA001<br/>SBC 1<br/>192.168.141.48 — planned"]
     T_FWL["🧱 EXAFWLGLA001<br/>LAN Face<br/>192.168.141.253"]
-    T_FWL["🧱 EXAFWLGLA001<br/>FWL 1<br/>192.168.141.253 — planned"]
-    T_PVE --> T_DCS --> T_SBC --> T_SBC --> T_FWL --> T_FWL
+    T_PVE --> T_DCS --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSGLA001<br/>PBS<br/>192.168.141.14"]
     T_PRN["🖨️ EXAPRNGLA001<br/>Main Floor Printer<br/>192.168.141.16"]
     T_OTH_WKS["🖥️ EXAWKSGLA001-002<br/>2 x Workstations<br/>192.168.141.150-151"]
@@ -649,18 +628,12 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PRN fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -780,17 +753,13 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWICLY002<br/>Cisco Catalyst 48-port<br/>192.168.41.2"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVECLY001<br/>PVE 1<br/>192.168.41.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVECLY002<br/>PVE 2<br/>192.168.41.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASCLY001<br/>NAS<br/>192.168.41.19"]
-    T_NAS["🗃️ EXANASCLY001<br/>NAS 1<br/>192.168.41.19 — planned"]
     T_RDR["🔐 EXARDRCLY001<br/>RDR<br/>192.168.41.21"]
-    T_RDR["🔐 EXARDRCLY001<br/>RDR 1<br/>192.168.41.21 — planned"]
     T_WAP["📶 EXAWAPCLY001<br/>Wireless Access Point<br/>192.168.41.82"]
     T_WAP2["📶 EXAWAPCLY002<br/>Wireless Access Point<br/>192.168.41.83"]
-    T_SWI3 --> T_NAS --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP2
+    T_SWI3 --> T_NAS --> T_RDR --> T_WAP --> T_WAP2
     T_DCS["🗝️ EXADCSCLY001<br/>DCS 1<br/>192.168.41.10"]
     T_SVR["🗄️ EXASVRCLY001<br/>Oracle DB Server<br/>192.168.41.20"]
     T_SBC["🛡️ EXASBCCLY001<br/>VoIP SBC<br/>192.168.41.48"]
@@ -810,11 +779,8 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -934,23 +900,17 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIDUN001<br/>96-port Switch<br/>192.168.138.250"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEDUN001<br/>PVE 1<br/>192.168.138.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEDUN002<br/>PVE 2<br/>192.168.138.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASDUN001<br/>NAS<br/>192.168.138.19"]
-    T_NAS["🗃️ EXANASDUN001<br/>NAS 1<br/>192.168.138.19 — planned"]
     T_RDR["🔐 EXARDRDUN001<br/>RDR<br/>192.168.138.21"]
-    T_RDR["🔐 EXARDRDUN001<br/>RDR 1<br/>192.168.138.21 — planned"]
     T_WAP["📶 EXAWAPDUN001<br/>Wireless Access Point<br/>192.168.138.82"]
     T_WAP2["📶 EXAWAPDUN002<br/>Wireless Access Point<br/>192.168.138.83"]
-    T_SWI3 --> T_NAS --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP2
+    T_SWI3 --> T_NAS --> T_RDR --> T_WAP --> T_WAP2
     T_DCS["🗝️ EXADCSDUN001<br/>DCS 1<br/>192.168.138.10"]
     T_SBC["🛡️ EXASBCDUN001<br/>SBC<br/>192.168.138.48"]
-    T_SBC["🛡️ EXASBCDUN001<br/>SBC 1<br/>192.168.138.48 — planned"]
     T_FWL["🧱 EXAFWLDUN001<br/>LAN Face<br/>192.168.138.253"]
-    T_FWL["🧱 EXAFWLDUN001<br/>FWL 1<br/>192.168.138.253 — planned"]
-    T_PVE --> T_DCS --> T_SBC --> T_SBC --> T_FWL --> T_FWL
+    T_PVE --> T_DCS --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSDUN001<br/>PBS<br/>192.168.138.14"]
     T_OTH_SUR["🖊️ EXASURDUN001-002<br/>2 x Microsoft Surfaces<br/>192.168.138.51-52"]
     T_OTH_PHN["📞 EXAPHNDUN001-002<br/>2 x Office Phones<br/>No IP Address"]
@@ -965,18 +925,13 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_OTH_SUR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -1109,21 +1064,16 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIPER001<br/>96-port Switch<br/>192.168.173.250"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEPER001<br/>PVE 1<br/>192.168.173.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEPER002<br/>PVE 2<br/>192.168.173.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASPER001<br/>File Storage For User Profiles & Music Archive<br/>192.168.173.19"]
     T_RDR["🔐 EXARDRPER001<br/>RDR<br/>192.168.173.21"]
-    T_RDR["🔐 EXARDRPER001<br/>RDR 1<br/>192.168.173.21 — planned"]
     T_WAP["📶 EXAWAPPER001<br/>WAP 1<br/>192.168.173.82"]
-    T_WAP["📶 EXAWAPPER001<br/>WAP 1<br/>192.168.173.82 — planned"]
-    T_SWI3 --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP
+    T_SWI3 --> T_NAS --> T_RDR --> T_WAP
     T_DCS["🗝️ EXADCSPER001<br/>DCS 1<br/>192.168.173.10"]
     T_SBC["🛡️ EXASBCPER001<br/>VoIP SBC<br/>192.168.173.48"]
     T_FWL["🧱 EXAFWLPER001<br/>LAN Face<br/>192.168.173.253"]
-    T_FWL["🧱 EXAFWLPER001<br/>FWL 1<br/>192.168.173.253 — planned"]
-    T_PVE --> T_DCS --> T_SBC --> T_FWL --> T_FWL
+    T_PVE --> T_DCS --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSPER001<br/>PBS<br/>192.168.173.14"]
     T_NIX["🐧 EXANIXPER001<br/>MIDI Archive<br/>192.168.173.40"]
     T_MBP["💻 EXAMBPPER001<br/>MacBook<br/>192.168.173.70"]
@@ -1142,16 +1092,12 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NIX fill:#000000,stroke:#FFFFFF,color:#FFFFFF
@@ -1265,22 +1211,17 @@ graph TD
     T_RTR --> T_SWI2
     T_SWI3["🔀 EXASWIABD001<br/>96-port Switch<br/>192.168.224.250"]
     T_RTR --> T_SWI3
-    T_PVE["🗂️ EXAPVEABD001<br/>PVE 1<br/>192.168.224.5 — planned"]
-    T_RTR --> T_PVE
     T_PVE2["🗂️ EXAPVEABD002<br/>PVE 2<br/>192.168.224.6 — planned"]
     T_RTR --> T_PVE2
     T_NAS["🗃️ EXANASABD001<br/>NAS<br/>192.168.224.19"]
-    T_NAS["🗃️ EXANASABD001<br/>NAS 1<br/>192.168.224.19 — planned"]
     T_RDR["🔐 EXARDRABD001<br/>RDR<br/>192.168.224.21"]
-    T_RDR["🔐 EXARDRABD001<br/>RDR 1<br/>192.168.224.21 — planned"]
     T_WAP["📶 EXAWAPABD001<br/>Wireless Access Point<br/>192.168.224.82"]
     T_WAP2["📶 EXAWAPABD002<br/>Wireless Access Point<br/>192.168.224.83"]
-    T_SWI3 --> T_NAS --> T_NAS --> T_RDR --> T_RDR --> T_WAP --> T_WAP2
+    T_SWI3 --> T_NAS --> T_RDR --> T_WAP --> T_WAP2
     T_DCS["🗝️ EXADCSABD001<br/>DCS 1<br/>192.168.224.10"]
     T_SBC["🛡️ EXASBCABD001<br/>SBC<br/>192.168.224.48"]
-    T_SBC["🛡️ EXASBCABD001<br/>SBC 1<br/>192.168.224.48 — planned"]
     T_FWL["🧱 EXAFWLABD001<br/>Enterprise Edge Firewall<br/>192.168.224.253"]
-    T_PVE --> T_DCS --> T_SBC --> T_SBC --> T_FWL
+    T_PVE --> T_DCS --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSABD001<br/>PBS<br/>192.168.224.14"]
     T_OTH_MBP["💻 EXAMBPABD001-002<br/>2 x MacBook Pros<br/>192.168.224.124,137"]
     T_OTH_PHN["📞 EXAPHNABD001-002<br/>2 x Office Phones<br/>No IP Address"]
@@ -1295,16 +1236,12 @@ graph TD
     style T_SWI fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SWI3 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_PVE fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PVE2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_NAS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_RDR fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_WAP2 fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF

@@ -577,6 +577,18 @@ def render_topology_block(site: str, sites_row: dict, devices_by_site: dict) -> 
   real = [d for d in real if d["type"] not in TOPOLOGY_EXCLUDE_TYPES]
   real = _drop_unbuilt_extra_fwl(real, devices_by_site, site)
   planned = load_planned_devices(site)
+  # Drop any planned entry whose hostname `real` already covers -- found live 2026-12-09,
+  # EXAFWLFAX001 and ~45 other still-unbuilt firewalls estate-wide: `real` already includes a
+  # standard-synthesized placeholder (e.g. FWL1's "LAN face" entry, matching Ansible's own
+  # inventory convention for that hostname) whenever no genuinely real devices.csv row
+  # suppresses it, and that synthesis doesn't know about Planned=yes rows at all (deliberately --
+  # see load_planned_devices()'s own docstring on why it bypasses gi.load_devices()). The two
+  # lists were simply concatenated with nothing deduping across them, so every site with a
+  # Planned=yes row for an otherwise-still-synthesized slot got the same hostname rendered as two
+  # separate mermaid nodes under one shared ID. `real` wins -- it's what Ansible would actually
+  # target today, not the generic "{Type} {N}" placeholder label.
+  real_hostnames_rendered = {d["hostname"] for d in real}
+  planned = [d for d in planned if d["hostname"] not in real_hostnames_rendered]
   all_devices = real + planned
 
   node_ids = {}
