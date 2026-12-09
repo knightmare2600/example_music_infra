@@ -271,8 +271,21 @@
       # every time it comes up. Fixed permanently with a destination-based policy rule so
       # traffic to CLD's LAN always uses this spoke's own WAN route, regardless of what
       # wg-quick puts in the main table -- self-healing on every up/down, not a manual step.
-      PostUp   = ip rule del to {{ fw_cld_lan_subnet }} table 100 2>/dev/null; ip rule add to {{ fw_cld_lan_subnet }} table 100 priority 100
-      PostUp   = ip route replace {{ fw_cld_lan_subnet }} via {{ fw_cld_vrk_ip }} dev {{ fw_wan_iface }} table 100
+      #
+      # BUG FIX (2026-12-09, found live on EXAFWLABD001 within hours of the fix above):
+      # the first PostUp line's `2>/dev/null` only hid `ip rule del`'s error TEXT, not its
+      # exit status -- on a genuinely fresh boot the rule doesn't exist yet, so the del
+      # fails, and wg-quick runs each PostUp line under `set -e`, which kills the whole
+      # line (and aborts the entire `wg-quick up`) the instant any unguarded command in it
+      # fails, never even reaching the `ip rule add` after the `;`. Confirmed live: `wg-quick
+      # up wg0` run directly echoed this exact line immediately before tearing the interface
+      # back down, and the resulting systemd unit crash-looped (ExecStartPre sleep, fail,
+      # auto-restart, repeat) since it's enabled or started at every boot. Every command in
+      # both new PostUp lines now has its own `|| true`, matching the PreDown convention
+      # below exactly -- this enhancement must never again be able to abort the interface
+      # coming up at all.
+      PostUp   = ip rule del to {{ fw_cld_lan_subnet }} table 100 2>/dev/null || true; ip rule add to {{ fw_cld_lan_subnet }} table 100 priority 100 2>/dev/null || true
+      PostUp   = ip route replace {{ fw_cld_lan_subnet }} via {{ fw_cld_vrk_ip }} dev {{ fw_wan_iface }} table 100 2>/dev/null || true
       PreDown  = ip rule del to {{ fw_cld_lan_subnet }} table 100 || true
       PreDown  = ip route del {{ fw_cld_lan_subnet }} table 100 || true
 
