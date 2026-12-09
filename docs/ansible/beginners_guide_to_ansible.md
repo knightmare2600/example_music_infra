@@ -486,24 +486,48 @@ needs a WAN-facing NIC there.
 
 The committed inventory already has an entry for this host —
 `configs/inventory/cld.ini` says `EXAFWLCLD001 ansible_host=192.168.139.69` — but that's its
-*final* WAN address, not reachable yet. The very first run against a brand-new firewall
-needs to override that for just this one connection:
+*final* WAN address, not reachable yet on a from-scratch box. Run it plain, with **no**
+`-e ansible_host=` override:
 
 ```bash
 ansible-playbook -i configs/inventory \
-  -e target=EXAFWLCLD001 -e ansible_host=192.168.139.188 \
+  -e target=EXAFWLCLD001 \
   playbooks/firewallme/playbooks/90-firewall.yml --ask-vault-pass
 ```
 
-> `-e ansible_host=...` beats the inventory-set value (extra-vars are the highest-precedence
-> source in Ansible), so this connects to the box's real current address while every other
-> group-derived setting (`ansible_user=ansible`, become, `group_vars/firewalls/main.yml`'s
-> hub tables) still resolves normally — `EXAFWLCLD001` is already a genuine, correctly
-> grouped inventory host, unlike a PVE node's brand-new-hostname problem, so no `add_host`
-> dance is needed here at all. Flagged honestly: this exact override isn't a documented,
-> previously-tested worked example anywhere in this repo — it's derived directly from how
-> `late_command.sh` already provisions the `ansible` user/key and from standard Ansible
-> variable precedence, not from a prior live run in this state.
+`playbooks/ssh_preflight_with_fallback.yml` (imported automatically, before any of the
+firewall role's own tasks run) already tries the box's permanent inventory address first,
+and when that fails — exactly the from-scratch state here — tries
+`192.168.139.<this site's own octet>` itself, deriving it straight from `sites.csv`, the
+same way `00_preflight_1_derive.yml`'s own `fw_wan_static_ip` does. If it connects, it
+persists that address via `set_fact` for the rest of the run. That's host-scoped and safe
+— see the banner immediately below for exactly why that distinction matters.
+
+> [!CAUTION]
+> **Do not reach for `-e ansible_host=<ip>` on a firewall build unless the automatic
+> fallback above has already genuinely failed.** It has silently broken hub registration
+> on a real, live rebuild — confirmed 2026-12-08/09, `EXAFWLABD001` — and will do the exact
+> same thing to any other firewall built with it, not just that one box.
+>
+> **Why:** `-e` extra-vars are the single highest-precedence variable source in Ansible,
+> with no exception — higher than inventory, higher than facts, higher than task-level
+> `vars:`. `10_register_spoke_on_hub.yml` delegates straight to the hub's bare IP
+> (`fw_wg_hub_ip`, e.g. `192.168.139.69`), which has no inventory entry of its own. With a
+> global `-e ansible_host=<override>` in play, that override wins for *that* delegated
+> connection too — so the registration task ends up running against the spoke itself
+> instead of the hub, silently writing a nonsensical self-referential peer block to the
+> spoke's own `wg0.conf` while the hub's copy never gets the spoke's real key. No error,
+> no failed task — `wg show` just never shows a real handshake, and nothing else about the
+> run looks wrong. A `-vvv` trace (`ESTABLISH SSH CONNECTION`) is the only way to actually
+> see it happening.
+>
+> **If the automatic fallback genuinely doesn't work** (site missing from `sites.csv`,
+> hostname-parsing failure, or some other reason `ssh_preflight_with_fallback.yml` can't
+> derive the WAN candidate itself), use a temporary, host-scoped
+> `configs/inventory/host_vars/<HOSTNAME>.yml` with `ansible_host: <ip>` instead — same
+> effect, but scoped to that one host's own variable resolution, so it can never leak into
+> a delegated connection to a different host. Delete the file once the box's permanent
+> address is reachable normally.
 
 CLD is the estate's black site, so the role asks its extra black-site `CONFIRM`, then — as
 of the WireGuard hub-bootstrap work landed 2026-07-18 — detects that this host has no
@@ -650,13 +674,23 @@ real automated path relies on.
 With CLD's hub genuinely up, the next firewall built anywhere is the real end-to-end test.
 `EXAFWLFAL001` comes up on `192.168.139.237` this time — a DHCP lease from the same shared
 provisioning network as CLD's own firewall used earlier, not its final address. Same
-pattern as step 3:
+pattern as step 3 — run it plain, **no** `-e ansible_host=`:
 
 ```bash
 ansible-playbook -i configs/inventory \
-  -e target=EXAFWLFAL001 -e ansible_host=192.168.139.237 \
+  -e target=EXAFWLFAL001 \
   playbooks/firewallme/playbooks/90-firewall.yml --ask-vault-pass
 ```
+
+> [!CAUTION]
+> See the identical banner in Step 3 above before reaching for `-e ansible_host=` here —
+> it will hijack this exact host's own hub-registration delegate_to (`10_register_spoke_on_
+> hub.yml`, delegating to `192.168.139.69`) the same way it did live on `EXAFWLABD001`. The
+> automatic WAN-IP fallback below is the safe path for every firewall build, FAL included.
+
+`playbooks/ssh_preflight_with_fallback.yml` tries FAL's permanent inventory address first,
+then `192.168.139.76` (FAL's own site-octet, derived from `sites.csv`) when that fails —
+same mechanism as Step 3, persisted via `set_fact`, never a global extra-var.
 
 FAL isn't the black site, so this one's simpler: WAN derives to `192.168.139.76` (FAL's own
 site-octet), WireGuard role defaults to `spoke`, hub site defaults to `CLD`. Once the role
@@ -2628,6 +2662,7 @@ command on one line before trusting it.
 | 2026-11-05 | Added "Spoke unreachable, AllowedIPs already correct -- check for the missing CLD-LAN route", right after the AllowedIPs self-heal section -- a second, distinct cause of the same "unreachable from `EXAANSCLD001`" symptom, hit live on FAL/MCR/LND after AllowedIPs and the PresharedKey were both already confirmed correct. Root cause is asymmetric routing (the shared VRK gateway, `192.168.139.254`, has no route back to CLD's own LAN, `192.168.69.0/24`), already fixed in `wan.nmconnection.j2` on 2026-10-30 via `fw_cld_vrk_ip` but, same bug class as the AllowedIPs gap, never rolled out to every already-built spoke. Documents the manual `nmcli` hotfix (the same "path of last resort" pattern as `INC-2026-10-30-WG-ALLOWEDIPS`'s own hotfix commands) plus a `qm guest exec` form for reaching a box via its own Proxmox host's QEMU guest agent when no other out-of-band path is convenient -- including the two real gotchas (`qm guest exec` is async and needs a follow-up `exec-status` call; it runs as root by default, so `sudo` is dropped). |
 | 2026-11-05 | Added "PVE scripts + systemd units only, no access/network/cluster changes -- `--tags scripts,systemd_units`", right after "Full BIND9 rebuild" -- Robert's ask, a scoped `proxmox/site.yml` run touching only `40-scripts.yml`/`50-systemd-units.yml`. Documents why `-e pve_force_full_onboard=true` is passed explicitly even though an undefined-variable `default(true)` fallback would quietly do the same thing once `--tags` skips `00-preflight.yml`'s onboarded-check task -- an implicit side-effect isn't the same as a deliberate, auditable flag, matching this repo's existing `pve_force_full_onboard`/`bootstrap_force` convention. Also flags the one real live effect (`zabbix-agent` restart via the NIC-guard drop-in's handler) and the presumption that the target is already a real `pvenodes` inventory member. |
 | 2026-11-20 | Added a "Minimal install, no NetworkManager at all" note under "Spoke unreachable, AllowedIPs already correct -- check for the missing CLD-LAN route" -- same asymmetric-routing root cause, hit live rebuilding `EXAFWLLIV001` from scratch as a bare Debian Trixie install with nothing on it yet (no `nmcli`, no nftables, no WireGuard peer -- all genuinely ruled out in turn before landing on this, not assumed). Fix is the same static route via `ip route add` directly instead of `nmcli connection modify`, since there's no NetworkManager to ask. Also added as its own Step 8 in `docs/wireguard/Troubleshooting-fwl-post-v2v.md`. |
+| 2026-12-09 | **Removed `-e ansible_host=<ip>` from Steps 3 and 5's documented firewall-build commands and added a `[!CAUTION]` banner to both.** Found live rebuilding `EXAFWLABD001` the night of 2026-12-08/09: that override is the single highest-precedence variable source in Ansible, so it doesn't just set the primary target's address -- it also silently hijacks `10_register_spoke_on_hub.yml`'s delegate_to (a bare IP with no inventory entry of its own), making the hub-registration task run against the spoke itself instead of the real hub. No error, no failed task -- just a nonsensical self-referential peer block on the spoke's own `wg0.conf` and a hub that never gets the spoke's real key, invisible without a `-vvv` trace. Both steps' commands now rely on `ssh_preflight_with_fallback.yml`'s existing, safe WAN-IP fallback (added 2026-10-23, host-scoped `set_fact`, not a global extra-var) instead, with the override kept as a documented last resort only. |
 
 ---
 
