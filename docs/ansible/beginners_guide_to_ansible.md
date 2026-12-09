@@ -542,6 +542,26 @@ site's WAN address follows.
 **End state:** `EXAFWLCLD001` is the estate's WireGuard hub, static WAN `192.168.139.69`,
 tunnel address `10.0.69.1`, ready to accept spokes.
 
+> [!IMPORTANT]
+> **Two prompts near the end of this run need a specific answer on a fresh build: "Activate
+> WAN interface now?" and "Reboot at the end of this run?" — answer N to both.** The live SSH
+> session this Ansible run is using *is* the provisioning-network connection, on the exact
+> interface those two prompts offer to reconfigure or restart out from under it — doing
+> either mid-run risks dropping the session before the run finishes, the same risk the WAN
+> prompt's own warning text names directly.
+>
+> Confirmed live, 2026-12-09 (`EXAFWLABD001`, full untagged re-run): answering N to both
+> completes the whole run cleanly in one pass — nftables, WireGuard, hub registration, SSH
+> hardening/MOTD, Cockpit, finish, all of it (`ok=213 changed=29 failed=0`, zero failures) —
+> leaving only WAN activation, `dnsmasq`, and `wg-quick@wg0` enabled but deferred.
+>
+> **Finish with one plain, manual `reboot`** once the run completes — not a second
+> `ansible-playbook` invocation; this one run already did everything. The reboot is what
+> actually brings up WAN, starts `dnsmasq`/`wg-quick@wg0`, and applies the `.link`
+> interface-pinning files, all together, in the right order. Verify afterward (`ping`/`ssh`/
+> `wg show`) rather than re-running the playbook — it would just confirm "no change"
+> everywhere, since this is already idempotent.
+
 ### 4. `EXADCSCLD001` — the first domain controller (forest root)
 
 Create a Windows Server VM on `EXAPVECLD001`, install via the estate's unattend answer file
@@ -698,6 +718,12 @@ finishes, `10_register_spoke_on_hub.yml` automatically registers `EXAFWLFAL001` 
 `EXAFWLCLD001` — delegating straight to `192.168.139.69` — and (as of the same 2026-07-18
 work) checks that hub is actually reachable on port 22 first, deferring cleanly with a clear
 message rather than failing raw if CLD isn't up yet.
+
+> [!IMPORTANT]
+> Same two end-of-run prompts as Step 3, same answer — see the `[!IMPORTANT]` banner there
+> ("Activate WAN interface now?" / "Reboot at the end of this run?", **N** to both, then one
+> plain manual `reboot` once the run completes). Applies to every fresh firewall build, not
+> just CLD.
 
 > The spoke's own tunnel IP (default `10.0.<site-octet>.1`, offered at the prompt) is what
 > gets written into the hub's `[Peer]` `AllowedIPs` and used in the live `wg set` call — as of
@@ -2663,6 +2689,7 @@ command on one line before trusting it.
 | 2026-11-05 | Added "PVE scripts + systemd units only, no access/network/cluster changes -- `--tags scripts,systemd_units`", right after "Full BIND9 rebuild" -- Robert's ask, a scoped `proxmox/site.yml` run touching only `40-scripts.yml`/`50-systemd-units.yml`. Documents why `-e pve_force_full_onboard=true` is passed explicitly even though an undefined-variable `default(true)` fallback would quietly do the same thing once `--tags` skips `00-preflight.yml`'s onboarded-check task -- an implicit side-effect isn't the same as a deliberate, auditable flag, matching this repo's existing `pve_force_full_onboard`/`bootstrap_force` convention. Also flags the one real live effect (`zabbix-agent` restart via the NIC-guard drop-in's handler) and the presumption that the target is already a real `pvenodes` inventory member. |
 | 2026-11-20 | Added a "Minimal install, no NetworkManager at all" note under "Spoke unreachable, AllowedIPs already correct -- check for the missing CLD-LAN route" -- same asymmetric-routing root cause, hit live rebuilding `EXAFWLLIV001` from scratch as a bare Debian Trixie install with nothing on it yet (no `nmcli`, no nftables, no WireGuard peer -- all genuinely ruled out in turn before landing on this, not assumed). Fix is the same static route via `ip route add` directly instead of `nmcli connection modify`, since there's no NetworkManager to ask. Also added as its own Step 8 in `docs/wireguard/Troubleshooting-fwl-post-v2v.md`. |
 | 2026-12-09 | **Removed `-e ansible_host=<ip>` from Steps 3 and 5's documented firewall-build commands and added a `[!CAUTION]` banner to both.** Found live rebuilding `EXAFWLABD001` the night of 2026-12-08/09: that override is the single highest-precedence variable source in Ansible, so it doesn't just set the primary target's address -- it also silently hijacks `10_register_spoke_on_hub.yml`'s delegate_to (a bare IP with no inventory entry of its own), making the hub-registration task run against the spoke itself instead of the real hub. No error, no failed task -- just a nonsensical self-referential peer block on the spoke's own `wg0.conf` and a hub that never gets the spoke's real key, invisible without a `-vvv` trace. Both steps' commands now rely on `ssh_preflight_with_fallback.yml`'s existing, safe WAN-IP fallback (added 2026-10-23, host-scoped `set_fact`, not a global extra-var) instead, with the override kept as a documented last resort only. |
+| 2026-12-09 | Added a `[!IMPORTANT]` banner to Step 3 (cross-referenced from Step 5) covering the two end-of-run prompts on a fresh firewall build -- "Activate WAN interface now?" and "Reboot at the end of this run?" -- both need **N**, confirmed live re-running `90-firewall.yml` fully untagged against `EXAFWLABD001` the same night: a single run already does everything in one pass (`ok=213 changed=29 failed=0`, nftables/WireGuard/hub registration/SSH hardening+MOTD/Cockpit/finish all applied), it's only WAN activation/`dnsmasq`/`wg-quick@wg0` that defer to protect the live session from being dropped mid-run. One plain manual `reboot` afterward is what actually brings those up -- not a second `ansible-playbook` invocation, which would just confirm "no change" everywhere. |
 
 ---
 
