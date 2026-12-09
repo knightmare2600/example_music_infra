@@ -62,9 +62,8 @@ graph TD
     T_DCS["🗝️ EXADCSVIE001<br/>DCS 1<br/>192.168.78.10 — planned"]
     T_SBC["🛡️ EXASBCVIE001<br/>SBC<br/>192.168.78.48"]
     T_SBC["🛡️ EXASBCVIE001<br/>SBC 1<br/>192.168.78.48 — planned"]
-    T_FWL["🧱 EXAFWLVIE001<br/>LAN Face<br/>192.168.78.253"]
-    T_FWL["🧱 EXAFWLVIE001<br/>FWL 1<br/>192.168.78.253 — planned"]
-    T_PVE --> T_DCS --> T_DCS --> T_SBC --> T_SBC --> T_FWL --> T_FWL
+    T_FWL["🧱 EXAFWLVIE001<br/>Enterprise Edge Firewall<br/>192.168.78.253"]
+    T_PVE --> T_DCS --> T_DCS --> T_SBC --> T_SBC --> T_FWL
     T_PBS["🧳 EXAPBSVIE001<br/>PBS<br/>192.168.78.14"]
     T_ILO["🔧 EXAILOVIE001<br/>ILO 1<br/>192.168.78.3 — planned"]
     T_RAC["🔧 EXARACVIE002<br/>RAC 2<br/>192.168.78.4 — planned"]
@@ -89,7 +88,6 @@ graph TD
     style T_DCS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_SBC fill:#000000,stroke:#FFFFFF,color:#FFFFFF
-    style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_FWL fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_PBS fill:#000000,stroke:#FFFFFF,color:#FFFFFF
     style T_ILO fill:#000000,stroke:#FFFFFF,color:#FFFFFF

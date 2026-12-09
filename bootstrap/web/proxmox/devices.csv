@@ -585,7 +585,7 @@ SFO,PVE,2,6,Dell,ssh,,"PLANNED -- new-site boilerplate (Vendor 'Dell' is a defau
 SFO,RAC,2,4,,snmp,,PLANNED -- new-site boilerplate (BMC for PVE2),,no,,yes
 SFO,DCS,1,10,,ssh,,"PLANNED -- new-site boilerplate (Standard boilerplate for a new site, not yet built.)",,no,,yes
 VIE,RTR,1,1,FortiGate,telnet,,"PLANNED -- new-site boilerplate (Vendor 'FortiGate' is a default pick, not confirmed.)",,no,,yes
-VIE,FWL,1,253,,ssh,,"PLANNED -- new-site boilerplate (vendor varies per site, no default)",,no,,yes
+VIE,FWL,1,253,Debian 12,ssh,,"Enterprise edge firewall -- being built 2026-12-09, same pattern as ABD/FAL (Debian 12 VM, Ansible-managed via playbooks/firewallme/).",,no,,
 VIE,SWI,1,250,Cisco Catalyst 9300,snmp,,"PLANNED -- new-site boilerplate (96-port. Vendor 'Cisco Catalyst 9300' is a default pick, not confirmed.)",,no,,yes
 VIE,WAP,1,82,Ubiquiti UniFi U6-Pro,http,,"PLANNED -- new-site boilerplate (Vendor 'Ubiquiti UniFi U6-Pro' is a default pick, not confirmed.)",,no,,yes
 VIE,SBC,1,48,3CX SBC,ssh,,"PLANNED -- new-site boilerplate (Vendor '3CX SBC' is a default pick, not confirmed.)",,no,,yes
